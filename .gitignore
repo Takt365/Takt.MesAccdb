@@ -1,0 +1,26 @@
+## Build
+**/bin/
+**/obj/
+.vs/
+
+## 打包产物（package.bat 生成）
+artifacts/
+
+## 日志
+**/logs/
+*.log
+
+## 本地/代理临时
+*.user
+*.suo
+
+## 含真实连接串/密码，禁止入库（仓库只提交 *.example.*）
+src/Takt.Wpf/appsettings.json
+appsettings.*.local.json
+src/Takt.Wpf/MesAccdbFtpSetting.xml
+src/Takt.Wpf/MesAccdbMail.xml
+**/MesAccdbFtpSetting.xml
+**/MesAccdbMail.xml
+!**/MesAccdbFtpSetting.example.xml
+!**/MesAccdbMail.example.xml
+.build-check/

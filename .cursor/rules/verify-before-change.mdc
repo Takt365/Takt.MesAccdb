@@ -1,0 +1,16 @@
+---
+description: 改代码前必须用本仓库真实代码和库核对
+alwaysApply: true
+---
+
+# 先核对再改
+
+- 结论只来自当前工程代码、`Sap_Data` 实库、本地 accdb / 日志。用户口述与核对结果不一致时，先指出差异，等用户改正后再改代码。
+- 改 upsert 键之前，先查目标表该键是否会命中多行。当前导入对命中行会全部全量更新；键不唯一时禁止直接改键。
+- 保持原有处理：登录只显示用户；`PP_Sap*` 只读写既有表；`InitDb` 只建 `Takt_MesAccdb_OperLog`、`Takt_MesAccdb_FileLog`。
+- 用户没要求时，不新增说明文档。用户明确要求更新 `README.md` 时，按当前代码改。
+
+```csharp
+// 禁止：未核对就把 serial 改成只按工单+物料更新
+.Where(x => x.D_SAP_SER05_C002 == orderNo && x.D_SAP_SER05_C003 == material)
+```

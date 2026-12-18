@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>生产数据 — 帮助</title>
+  <style>
+    :root { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #34A853; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #81c995; }
+    }
+    :root[data-theme="light"] { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #34A853; }
+    :root[data-theme="dark"] { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #81c995; }
+    body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    header { padding: 20px 24px; border-bottom: 1px solid var(--bd); }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; color: var(--muted); }
+    nav { padding: 12px 24px; border-bottom: 1px solid var(--bd); display: flex; flex-wrap: wrap; gap: 12px; }
+    nav a { color: var(--accent); text-decoration: none; }
+    main { max-width: 880px; padding: 20px 24px 48px; }
+    h2 { font-size: 1.2rem; margin-top: 1.6em; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid var(--bd); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+    ul { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>生产数据 — 使用帮助</h1>
+    <p>算节拍 · 调平衡 · 稳产线</p>
+    <p>从 FTP 下载 accdb，写入 Sap_Data 既有生产表，成功后移到备份目录。</p>
+  </header>
+  <nav>
+    <a href="#about">关于</a>
+    <a href="#first">首次运行</a>
+    <a href="#ui">界面按钮</a>
+    <a href="#flow">处理流程</a>
+    <a href="#config">配置文件</a>
+  </nav>
+  <main>
+    <h2 id="about">关于</h2>
+    <table>
+      <thead><tr><th>项</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>项目名称</td><td>Takt.MesAccdb</td></tr>
+        <tr><td>产品名称</td><td>生产数据</td></tr>
+        <tr><td>开发者</td><td>节拍科技有限公司</td></tr>
+        <tr><td>版本号</td><td>0.1.0.0</td></tr>
+        <tr><td>许可</td><td>专有软件。未经授权不得复制、修改、分发或用于其他用途。</td></tr>
+        <tr><td>版权</td><td>Copyright (c) 2025-2026 节拍科技有限公司。保留所有权利。</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="first">首次运行</h2>
+    <ol>
+      <li>启动后登录（当前域用户）。</li>
+      <li>若尚未选择过目录，选择<strong>数据根目录</strong>（起点：文档目录）。例如 <code>C:\takt</code> → 使用/创建 <code>DownFile</code>、<code>BackFile</code>，写入 <code>MesAccdbDirs.xml</code>；下次自动沿用。</li>
+      <li>本机需安装与程序位数匹配的 ACE。不匹配时界面会提示，操作按钮不可用。</li>
+    </ol>
+
+    <h2 id="ui">界面按钮</h2>
+    <table>
+      <thead><tr><th>按钮</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>定时</td><td>配置一次 / 每天 / 每周 / 每月，写入 MesAccdbTask.xml 并启停</td></tr>
+        <tr><td>手工执行</td><td>立即按序下载并落库</td></tr>
+        <tr><td>手工压缩</td><td>自选年月 → yyyyMM_manual.zip</td></tr>
+        <tr><td>测试 FTP</td><td>只测连接与列目录</td></tr>
+        <tr><td>切换目录</td><td>重选数据根并保存</td></tr>
+        <tr><td>帮助</td><td>打开本帮助文件</td></tr>
+      </tbody>
+    </table>
+    <p>定时开启后：手工执行、手工压缩、测试 FTP、切换目录不可用。</p>
+
+    <h2 id="flow">处理流程</h2>
+    <ol>
+      <li>列出 FTP 远程目录（默认 DTA_ec）；空则结束。</li>
+      <li>按序：item → ec → ec_sub → order → serial → st → model（均为 .accdb）。</li>
+      <li>键存在则更新，否则新增。</li>
+      <li>成功：删 FTP 源 → 移到备份（yyyyMMdd_原文件名）；失败留在下载目录，不删远程。</li>
+      <li>压缩：定时每月 1 日 00:00 → yyyyMM_task.zip；手工 → yyyyMM_manual.zip。</li>
+    </ol>
+    <table>
+      <thead><tr><th>文件</th><th>表</th></tr></thead>
+      <tbody>
+        <tr><td>item.accdb</td><td>PP_SapMaterial</td></tr>
+        <tr><td>ec.accdb</td><td>PP_SapEcn</td></tr>
+        <tr><td>ec_sub.accdb</td><td>PP_SapEcnSub</td></tr>
+        <tr><td>order.accdb</td><td>PP_SapOrders</td></tr>
+        <tr><td>serial.accdb</td><td>PP_SapOrderSerial</td></tr>
+        <tr><td>st.accdb</td><td>PP_SapManhour</td></tr>
+        <tr><td>model.accdb</td><td>PP_SapModelDest</td></tr>
+      </tbody>
+    </table>
+    <p>邮件品牌：[DTA IT部 - DB生产数据]</p>
+
+    <h2 id="config">配置文件</h2>
+    <table>
+      <thead><tr><th>文件</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>appsettings.json</code></td><td>Sap_Data 连接串、InitDb、文件列表</td></tr>
+        <tr><td><code>MesAccdbFtpSetting.xml</code></td><td>FTP（密文密码）</td></tr>
+        <tr><td><code>MesAccdbMail.xml</code></td><td>SMTP；完成/压缩；设变提醒</td></tr>
+        <tr><td><code>MesAccdbTask.xml</code></td><td>界面保存的定时</td></tr>
+        <tr><td><code>MesAccdbDirs.xml</code></td><td>数据根目录（运行期）</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

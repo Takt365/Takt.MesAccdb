@@ -1,0 +1,22 @@
+---
+description: accdb 写入 Sap_Data 的判重键和全量新增/更新
+alwaysApply: true
+---
+
+# 导入键
+
+各表都是：键已存在则全量更新业务字段，不存在则全量新增。更新写 `isDelete=0`、`Modifier`、`ModifyTime`，不改 `GUID`、`Creator`、`CreateTime`、`Remark`。
+
+| 文件 | 键 |
+|------|------|
+| `item.accdb` | `D_SAP_ZCA1D_Z002`。只处理 `C100` 且类型 `ROH`/`FERT`/`HALB`。随后用 `H100` 的 `D_SAP_ZCA1D_Z019` 覆盖已有 `C100` 行 |
+| `ec.accdb` | `D_SAP_ZPABD_Z001` |
+| `ec_sub.accdb` | `S001+S002+S003+S004+S007+S008+S011+S012` |
+| `order.accdb` | 只处理 `C100`。`D_SAP_COOIS_C002+D_SAP_COOIS_C003` |
+| `serial.accdb` | `D_SAP_SER05_C002+D_SAP_SER05_C003+D_SAP_SER05_C004` |
+| `st.accdb` | `D_SAP_ZPBLD_Z002+D_SAP_ZPBLD_Z003` |
+| `model.accdb` | `D_SAP_DEST_Z001` |
+
+`item.accdb` 的完成报告行数只统计 `ROH`、`FERT`、`HALB`。
+
+实现位置：`src/Takt.Services/Implementations/TaktEcnAccdbImportService.cs`、`TaktEcnAccdbImportService.Production.cs`。

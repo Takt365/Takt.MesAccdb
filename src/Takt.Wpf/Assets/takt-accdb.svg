@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="512px" height="512px" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 214.485 214.485"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .fil7 {fill:none}
+    .fil10 {fill:#FEFEFE}
+    .fil8 {fill:#4285F4}
+    .fil9 {fill:#DB4437}
+    .fil2 {fill:url(#id14)}
+    .fil3 {fill:url(#id15)}
+    .fil4 {fill:url(#id16)}
+    .fil6 {fill:url(#id17)}
+    .fil0 {fill:url(#id18)}
+    .fil5 {fill:url(#id19)}
+    .fil1 {fill:url(#id20)}
+   ]]>
+  </style>
+  <mask id="id0">
+  <radialGradient id="id1" gradientUnits="userSpaceOnUse" cx="872.154" cy="-107.92" r="0" fx="872.154" fy="-107.92">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="0.270588" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="0.811765" style="stop-opacity:0; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0; stop-color:white"/>
+  </radialGradient>
+   <rect style="fill:url(#id1)" x="872.142" y="-107.933" width="20.9703" height="20.9708"/>
+  </mask>
+  <mask id="id2">
+  <radialGradient id="id3" gradientUnits="userSpaceOnUse" cx="865.172" cy="-83.4835" r="0" fx="865.172" fy="-83.4835">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="0.690196" style="stop-opacity:0; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0; stop-color:white"/>
+  </radialGradient>
+   <rect style="fill:url(#id3)" x="865.16" y="-83.4959" width="45.4076" height="41.9164"/>
+  </mask>
+  <mask id="id4">
+  <linearGradient id="id5" gradientUnits="userSpaceOnUse" x1="887.863" y1="-83.483" x2="887.863" y2="-41.5918">
+   <stop offset="0" style="stop-opacity:0; stop-color:white"/>
+   <stop offset="0.8" style="stop-opacity:0; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:1; stop-color:white"/>
+  </linearGradient>
+   <rect style="fill:url(#id5)" x="865.16" y="-83.4959" width="45.4076" height="41.9164"/>
+  </mask>
+  <mask id="id6">
+  <radialGradient id="id7" gradientUnits="userSpaceOnUse" cx="858.19" cy="-74.7561" r="0" fx="858.19" fy="-74.7561">
+   <stop offset="0" style="stop-opacity:0; stop-color:white"/>
+   <stop offset="0.611765" style="stop-opacity:0; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0.87451; stop-color:white"/>
+  </radialGradient>
+   <rect style="fill:url(#id7)" x="858.178" y="-74.7684" width="27.9527" height="27.9527"/>
+  </mask>
+  <mask id="id8">
+  <radialGradient id="id9" gradientUnits="userSpaceOnUse" cx="872.154" cy="-107.92" r="0" fx="872.154" fy="-107.92">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0.317647; stop-color:white"/>
+  </radialGradient>
+   <rect style="fill:url(#id9)" x="872.142" y="-107.933" width="20.9703" height="20.9708"/>
+  </mask>
+  <mask id="id10">
+  <radialGradient id="id11" gradientUnits="userSpaceOnUse" cx="900.082" cy="-100.938" r="0" fx="900.082" fy="-100.938">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="0.270588" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="0.811765" style="stop-opacity:0; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0; stop-color:white"/>
+  </radialGradient>
+   <rect style="fill:url(#id11)" x="900.07" y="-100.95" width="17.4796" height="17.4791"/>
+  </mask>
+  <mask id="id12">
+  <radialGradient id="id13" gradientUnits="userSpaceOnUse" cx="900.082" cy="-100.938" r="0" fx="900.082" fy="-100.938">
+   <stop offset="0" style="stop-opacity:1; stop-color:white"/>
+   <stop offset="1" style="stop-opacity:0.317647; stop-color:white"/>
+  </radialGradient>
+   <rect style="fill:url(#id13)" x="900.07" y="-100.95" width="17.4796" height="17.4791"/>
+  </mask>
+  <linearGradient id="id14" gradientUnits="userSpaceOnUse" x1="887.863" y1="-83.483" x2="887.863" y2="-41.5918">
+   <stop offset="0" style="stop-color:#6864F6"/>
+   <stop offset="0.8" style="stop-color:#6864F6"/>
+   <stop offset="1" style="stop-color:#5149DE"/>
+  </linearGradient>
+  <radialGradient id="id15" gradientUnits="userSpaceOnUse" cx="872.154" cy="-58.2783" r="13.9642" fx="872.154" fy="-58.2783">
+   <stop offset="0" style="stop-color:#6965F6"/>
+   <stop offset="0.611765" style="stop-color:#6965F6"/>
+   <stop offset="1" style="stop-color:#8A8AFE"/>
+  </radialGradient>
+  <radialGradient id="id16" gradientUnits="userSpaceOnUse" cx="890.796" cy="-102.893" r="10.473" fx="890.796" fy="-102.893">
+   <stop offset="0" style="stop-color:#E3ACFD"/>
+   <stop offset="1" style="stop-color:#B5A5FE"/>
+  </radialGradient>
+  <radialGradient id="id17" gradientUnits="userSpaceOnUse" xlink:href="#id16" cx="915.617" cy="-96.7486" r="8.72745" fx="915.617" fy="-96.7486">
+  </radialGradient>
+  <radialGradient id="id18" gradientUnits="userSpaceOnUse" cx="874.039" cy="-102.474" r="9.42559" fx="874.039" fy="-102.474">
+   <stop offset="0" style="stop-color:#A1D3FF"/>
+   <stop offset="0.270588" style="stop-color:#A1D3FF"/>
+   <stop offset="0.811765" style="stop-color:#A1D3FF"/>
+   <stop offset="1" style="stop-color:#A1D3FF"/>
+  </radialGradient>
+  <radialGradient id="id19" gradientUnits="userSpaceOnUse" xlink:href="#id18" cx="901.653" cy="-96.3993" r="7.85466" fx="901.653" fy="-96.3993">
+  </radialGradient>
+  <radialGradient id="id20" gradientUnits="userSpaceOnUse" cx="898.755" cy="-84.7403" r="14.0686" fx="898.755" fy="-84.7403">
+   <stop offset="0" style="stop-color:#BD96FF"/>
+   <stop offset="0.690196" style="stop-color:#BD96FF"/>
+   <stop offset="1" style="stop-color:#BD96FF"/>
+  </radialGradient>
+ </defs>
+<symbol id="Fm4-25-0" viewBox="872.154 -107.92 20.9456 20.9461">
+ <path class="fil0" style="mask:url(#id0)" d="M882.627 -86.9742c5.78449,0 10.473,-4.68855 10.473,-10.473 0,-5.78449 -4.68855,-10.473 -10.473,-10.473 -5.78449,0 -10.4725,4.68855 -10.4725,10.473 0,5.78449 4.68806,10.473 10.4725,10.473z"/>
+</symbol>
+<symbol id="Fm1-22-0" viewBox="865.172 -83.4835 45.3829 41.8917">
+ <path class="fil1" style="mask:url(#id2)" d="M889.609 -83.4835l-13.9637 0c-5.78449,0 -10.473,4.68855 -10.473,10.473l0 13.9637c0,9.64032 7.81458,17.4549 17.4549,17.4549l27.9279 0c-5.78449,0 -10.473,-4.68855 -10.473,-10.473l0 -20.9456c0,-5.78449 -4.68855,-10.473 -10.473,-10.473z"/>
+</symbol>
+<symbol id="Fm0-21-0" viewBox="865.172 -83.4835 45.3829 41.8917">
+ <path class="fil2" style="mask:url(#id4)" d="M889.609 -83.4835l-13.9637 0c-5.78449,0 -10.473,4.68855 -10.473,10.473l0 13.9637c0,9.64032 7.81458,17.4549 17.4549,17.4549l27.9279 0c-5.78449,0 -10.473,-4.68855 -10.473,-10.473l0 -20.9456c0,-5.78449 -4.68855,-10.473 -10.473,-10.473z"/>
+</symbol>
+<symbol id="Fm6-27-0" viewBox="858.19 -74.7561 27.9279 27.9279">
+ <path class="fil3" style="mask:url(#id6)" d="M886.118 -52.5013l0 -16.5821c0,-3.13296 -2.53971,-5.67267 -5.67267,-5.67267l-16.5821 0c-3.13345,0 -5.67317,2.53971 -5.67317,5.67267l0 16.5821c0,3.13345 2.53971,5.67317 5.67317,5.67317l16.5821 0c3.13296,0 5.67267,-2.53971 5.67267,-5.67317z"/>
+</symbol>
+<symbol id="Fm5-26-0" viewBox="872.154 -107.92 20.9456 20.9461">
+ <path class="fil4" style="mask:url(#id8)" d="M882.627 -86.9742c5.78449,0 10.473,-4.68855 10.473,-10.473 0,-5.78449 -4.68855,-10.473 -10.473,-10.473 -5.78449,0 -10.4725,4.68855 -10.4725,10.473 0,5.78449 4.68806,10.473 10.4725,10.473z"/>
+</symbol>
+<symbol id="Fm2-23-0" viewBox="900.082 -100.938 17.4549 17.4544">
+ <path class="fil5" style="mask:url(#id10)" d="M908.809 -83.4835c4.81917,0 8.72745,-3.90779 8.72745,-8.72745 0,-4.81917 -3.90828,-8.72696 -8.72745,-8.72696 -4.81917,0 -8.72745,3.90779 -8.72745,8.72696 0,4.81967 3.90828,8.72745 8.72745,8.72745l0 0z"/>
+</symbol>
+<symbol id="Fm3-24-0" viewBox="900.082 -100.938 17.4549 17.4544">
+ <path class="fil6" style="mask:url(#id12)" d="M908.809 -83.4835c4.81917,0 8.72745,-3.90779 8.72745,-8.72745 0,-4.81917 -3.90828,-8.72696 -8.72745,-8.72696 -4.81917,0 -8.72745,3.90779 -8.72745,8.72696 0,4.81967 3.90828,8.72745 8.72745,8.72745l0 0z"/>
+</symbol>
+ <g id="图层_x0020_1">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <rect class="fil7" x="0.000243231" y="0.000243231" width="214.484" height="214.484"/>
+  <rect class="fil8" transform="matrix(0.543917 -0 -0.520912 0.921414 69.486 20.1505)" width="177.3" height="136.566" rx="3.96073" ry="3.96073"/>
+  <rect class="fil9" transform="matrix(0.487342 -2.8943E-017 -0.531418 0.921414 129.755 68.5005)" width="177.3" height="136.566" rx="3.96073" ry="3.96073"/>
+  <polygon class="fil10" points="60.7998,68.5109 84.9367,68.5109 114.452,68.5005 138.589,68.5005 138.719,94.9718 114.583,94.9718 114.583,145.974 85.0673,145.984 85.0673,94.9822 60.9304,94.9822 "/>
+ </g>
+</svg>

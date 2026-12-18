@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  复制为程序目录下的 MesAccdbMail.xml 后填写真实值。
+  本文件可入库；MesAccdbMail.xml 含密码密文，禁止入库。
+  /Root/Smtp：Upload 与 ecn 共用的 SMTP。
+  /Root/Upload：上传完成通知（只用 Recipients/To）。
+  /Root/ecn：ec.accdb 新增设变通知。
+  Sender/@PasswordEncrypted：Windows DPAPI（CurrentUser）Base64 密文，不可写明文。
+  每次发信前重新读取，改完即生效。
+-->
+<Root>
+  <Smtp Server="mail.teac.com.cn" Port="465" Encryption="SslOnConnect" TimeoutSeconds="30" />
+  <Upload>
+    <Sender Address="itsup@teac.com.cn" Name="DTA IT部 - DB生产数据"
+            UserName="itsup@teac.com.cn" PasswordEncrypted="" />
+    <Recipients>
+      <To>
+        <Add Address="itsup@teac.com.cn" Name="电脑课 DB 管理员" />
+      </To>
+      <Cc />
+      <Bcc />
+    </Recipients>
+    <Subject>[DTA IT部 - DB生产数据] yyyy-MM-dd 上传报告</Subject>
+  </Upload>
+  <ecn>
+    <Sender Address="engdoc@teac.com.cn" Name="DTA 技术部 文管中心"
+            UserName="engdoc@teac.com.cn" PasswordEncrypted="" />
+    <Recipients>
+      <To>
+        <Add Address="engdoc@teac.com.cn" Name="DTA 技术部 文管中心" />
+      </To>
+      <Cc>
+        <Add Address="luke@teac.com.cn" Name="" />
+        <Add Address="hwei@teac.com.cn" Name="" />
+        <Add Address="liyj@teac.com.cn" Name="" />
+        <Add Address="jian.he@teac.com.cn" Name="" />
+        <Add Address="pengshengfu@teac.com.cn" Name="" />
+      </Cc>
+      <Bcc />
+    </Recipients>
+    <Subject>[设变DB系统] yyyy-MM-dd 您有新的设变请及时处理</Subject>
+  </ecn>
+</Root>
