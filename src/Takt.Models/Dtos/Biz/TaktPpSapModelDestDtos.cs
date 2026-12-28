@@ -19,7 +19,7 @@ namespace Takt.Models.Dtos.Biz;
 /// </summary>
 /// <remarks>
 /// 对应实体 TaktPpSapModelDest，表 PP_SapModelDest。
-/// 来源文件：model.accdb。第 1 列跳过，其后 3 列对应物料、机种、仕向。
+/// 来源文件：model.accdb。第 1 列跳过，其后 3 列对应物料、机种、仕向。空行不写入。
 /// </remarks>
 public sealed class TaktPpSapModelDestDto
 {

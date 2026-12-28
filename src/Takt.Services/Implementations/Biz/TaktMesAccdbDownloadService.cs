@@ -362,7 +362,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
             Report(progress, "ui.text.readinganduploading.status" + wanted);
             var table = _reader.ReadUserTable(localPath, wanted);
             var outcome = _import.Import(wanted, table);
-            Report(progress, wanted + "ui.text.uploadcompletedok.fragment" + outcome.RowCount + "ui.text.add.fragment" + outcome.Inserted + "ui.text.update.fragment" + outcome.Updated);
+            Report(progress, FormatUploadCounts(wanted, outcome));
 
             if (_accdbOptions.DeleteRemoteAfterSuccess)
                 _ftp.Delete(ftpOptions, remoteName);
@@ -372,7 +372,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
             Log.Information("上传完成后已移到备份目录 源={Src} 目标={Dest}", localPath, backupPath);
             Report(progress, wanted + "ui.text.movedtobackupdirectory.fragment");
 
-            var mailWarning = _mail.SendCompletion(wanted, outcome.RowCount, outcome.Inserted, outcome.Updated, watch.Elapsed);
+            var mailWarning = _mail.SendCompletion(wanted, outcome.RowCount, outcome.Inserted, outcome.Updated, watch.Elapsed, outcome.H100RowCount, outcome.H100Updated);
             if (!TaktStringHelper.IsNullOrWhiteSpace(mailWarning))
                 Report(progress, wanted + mailWarning);
             else
@@ -381,6 +381,8 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
             var message = TaktStringHelper.IsNullOrWhiteSpace(detail)
                 ? "ui.text.uploadedandmovedtobackupdirectory.message"
                 : "ui.text.uploadedandmovedtobackupdirectory.message" + detail;
+            if (wanted.Equals("item.accdb", StringComparison.OrdinalIgnoreCase))
+                message += " H100=" + outcome.H100RowCount + "/" + outcome.H100Updated;
             WriteFileLog(wanted, backupName, backupPath, outcome.Target, outcome.RowCount, outcome.Inserted, outcome.Updated, (int)watch.ElapsedMilliseconds, true, message);
 
             return new TaktAccdbFileDownloadDto
@@ -390,6 +392,9 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
                 RowCount = outcome.RowCount,
                 Inserted = outcome.Inserted,
                 Updated = outcome.Updated,
+                H100RowCount = outcome.H100RowCount,
+                H100Inserted = outcome.H100Inserted,
+                H100Updated = outcome.H100Updated,
                 BackupPath = backupPath,
                 Message = message
             };
@@ -860,6 +865,30 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
 
         yyyyMM = day[..6].ToString();
         return true;
+    }
+
+    /// <summary>
+    /// 拼出本次上传的同步、新增、更新进度文本。item 同时给出 C100 与 H100；H100 只给出更新。
+    /// </summary>
+    /// <param name="fileName">
+    /// 逻辑文件名。
+    /// </param>
+    /// <param name="outcome">
+    /// 导入统计。
+    /// </param>
+    /// <returns>
+    /// 进度文本。
+    /// </returns>
+    private static string FormatUploadCounts(string fileName, TaktAccdbImportDto outcome)
+    {
+        var text = fileName + "ui.text.uploadcompletedok.fragment" + outcome.RowCount
+            + "ui.text.add.fragment" + outcome.Inserted
+            + "ui.text.update.fragment" + outcome.Updated;
+        if (!fileName.Equals("item.accdb", StringComparison.OrdinalIgnoreCase))
+            return text;
+
+        return text + " H100 " + outcome.H100RowCount
+            + "ui.text.update.fragment" + outcome.H100Updated;
     }
 
     /// <summary>

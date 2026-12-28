@@ -20,7 +20,7 @@ namespace Takt.Models.Dtos.Biz;
 /// <remarks>
 /// 对应实体 TaktPpSapMaterial，表 PP_SapMaterial。
 /// 来源文件：item.accdb。第 1 列跳过，其后 34 列对应 Z001–Z034。
-/// C100 只处理物料类型 ROH、FERT、HALB。H100 不新增，仅覆盖已有 C100 物料的 D_SAP_ZCA1D_Z019。
+/// C100 全量写入全部品目类型。H100 不新增，仅覆盖已有 C100 物料的 D_SAP_ZCA1D_Z019。C100 与 H100 分开统计。
 /// </remarks>
 public sealed class TaktPpSapMaterialDto
 {

@@ -23,7 +23,7 @@ namespace Takt.Models.Entities.Biz;
 /// </summary>
 /// <remarks>
 /// 表名：PP_SapManhour。只读写既有表，禁止 CodeFirst 建表。
-/// 来源文件：st.accdb。键为物料 + 工作中心。
+/// 来源文件：st.accdb。键为物料 + 工作中心。只处理工厂 C100。空行不写入。
 /// </remarks>
 [SugarTable("PP_SapManhour", "SAP标准工时表")]
 public class TaktPpSapManhour

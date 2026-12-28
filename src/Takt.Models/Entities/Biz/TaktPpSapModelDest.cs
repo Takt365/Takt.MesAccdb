@@ -23,7 +23,7 @@ namespace Takt.Models.Entities.Biz;
 /// </summary>
 /// <remarks>
 /// 表名：PP_SapModelDest。只读写既有表，禁止 CodeFirst 建表。
-/// 来源文件：model.accdb。第 1 列跳过，其后 3 列对应物料、机种、仕向。
+/// 来源文件：model.accdb。第 1 列跳过，其后 3 列对应物料、机种、仕向。空行不写入。
 /// </remarks>
 [SugarTable("PP_SapModelDest", "SAP机种仕向表")]
 public class TaktPpSapModelDest

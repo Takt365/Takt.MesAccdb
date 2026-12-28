@@ -97,13 +97,13 @@ Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布 · 需匹配位数的
 
 | 文件 | 表 | 要点 |
 |------|-----|------|
-| `item.accdb` | `PP_SapMaterial` | 跳过第 1 列；工厂 `C100`；ROH/FERT/HALB；`H100` Z019 覆盖 C100 |
-| `ec.accdb` | `PP_SapEcn` | 按设变号；新增发设变通知 |
-| `ec_sub.accdb` | `PP_SapEcnSub` | 多键唯一 |
-| `order.accdb` | `PP_SapOrders` | 工厂 `C100` |
-| `serial.accdb` | `PP_SapOrderSerial` | 跳过第 1 列 |
-| `st.accdb` | `PP_SapManhour` | 物料 + 工作中心 |
-| `model.accdb` | `PP_SapModelDest` | 跳过第 1 列 |
+| `item.accdb` | `PP_SapMaterial` | 跳过第 1 列；空行不计；`C100` 全量写入并统计；`H100` 只覆盖 C100 的 Z019，单独统计 |
+| `ec.accdb` | `PP_SapEcn` | 按设变号；空行不计；新增发设变通知 |
+| `ec_sub.accdb` | `PP_SapEcnSub` | 多键唯一；空行不计 |
+| `order.accdb` | `PP_SapOrders` | 工厂 `C100`；空行不计 |
+| `serial.accdb` | `PP_SapOrderSerial` | 跳过第 1 列；工厂 `C100`；空行不计 |
+| `st.accdb` | `PP_SapManhour` | 物料 + 工作中心；工厂 `C100`；空行不计 |
+| `model.accdb` | `PP_SapModelDest` | 跳过第 1 列；空行不计 |
 
 `InitDb=true` 只建 `Takt_Wpf_MesAccdb_OperLog`、`Takt_Wpf_MesAccdb_FileLog`。全部 `PP_Sap*` 不参与建改表。
 

@@ -49,8 +49,33 @@ public sealed class TaktMailClient : ITaktMailClient
 
     /// <summary>
     /// 每个文件上传成功后的完成报告。未配置时不发送。失败不抛出。
+    /// item.accdb 按 C100 与 H100 分开列出。C100 列出同步、新增、更新；H100 只列出同步与更新。
     /// </summary>
-    public string SendCompletion(string fileName, int rowCount, int inserted, int updated, TimeSpan elapsed)
+    /// <param name="fileName">
+    /// 逻辑文件名。
+    /// </param>
+    /// <param name="rowCount">
+    /// 同步行数。item 为工厂 C100。
+    /// </param>
+    /// <param name="inserted">
+    /// 新增行数。item 为工厂 C100。
+    /// </param>
+    /// <param name="updated">
+    /// 更新行数。item 为工厂 C100。
+    /// </param>
+    /// <param name="elapsed">
+    /// 本次耗时。
+    /// </param>
+    /// <param name="h100RowCount">
+    /// item 工厂 H100 同步行数。
+    /// </param>
+    /// <param name="h100Updated">
+    /// item 工厂 H100 更新行数。H100 没有新增。
+    /// </param>
+    /// <returns>
+    /// 空串表示成功；非空为失败原因。
+    /// </returns>
+    public string SendCompletion(string fileName, int rowCount, int inserted, int updated, TimeSpan elapsed, int h100RowCount = 0, int h100Updated = 0)
     {
         var endpoint = TaktXmlConfig.LoadCompletion();
         if (!endpoint.IsConfigured)
@@ -64,11 +89,24 @@ public sealed class TaktMailClient : ITaktMailClient
         var countText = rowCount.ToString("N0", CultureInfo.InvariantCulture);
         var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
-            + "以下数据表\r\n"
-            + fileName + "（共 " + countText + " 条记录）的上传已完成。\r\n"
-            + "新增 ：" + inserted.ToString(CultureInfo.InvariantCulture) + "笔\r\n"
-            + "更新：" + updated.ToString(CultureInfo.InvariantCulture) + "笔\r\n"
-            + "已同步至数据库。\r\n"
+            + "以下数据表\r\n";
+        if (fileName.Equals("item.accdb", StringComparison.OrdinalIgnoreCase))
+        {
+            body += fileName + " 的上传已完成。\r\n"
+                + "C100（共 " + countText + " 条记录）\r\n"
+                + "新增 ：" + inserted.ToString(CultureInfo.InvariantCulture) + "笔\r\n"
+                + "更新：" + updated.ToString(CultureInfo.InvariantCulture) + "笔\r\n"
+                + "H100（共 " + h100RowCount.ToString("N0", CultureInfo.InvariantCulture) + " 条记录）\r\n"
+                + "更新：" + h100Updated.ToString(CultureInfo.InvariantCulture) + "笔\r\n";
+        }
+        else
+        {
+            body += fileName + "（共 " + countText + " 条记录）的上传已完成。\r\n"
+                + "新增 ：" + inserted.ToString(CultureInfo.InvariantCulture) + "笔\r\n"
+                + "更新：" + updated.ToString(CultureInfo.InvariantCulture) + "笔\r\n";
+        }
+
+        body += "已同步至数据库。\r\n"
             + "本次耗时：" + elapsedText + "。\r\n"
             + "\r\n"
             + Footer(sentAt);

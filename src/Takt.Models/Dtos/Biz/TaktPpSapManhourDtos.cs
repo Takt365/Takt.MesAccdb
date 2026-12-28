@@ -19,7 +19,7 @@ namespace Takt.Models.Dtos.Biz;
 /// </summary>
 /// <remarks>
 /// 对应实体 TaktPpSapManhour，表 PP_SapManhour。
-/// 来源文件：st.accdb。键为物料 + 工作中心。
+/// 来源文件：st.accdb。键为物料 + 工作中心。只处理工厂 C100。空行不写入。
 /// </remarks>
 public sealed class TaktPpSapManhourDto
 {

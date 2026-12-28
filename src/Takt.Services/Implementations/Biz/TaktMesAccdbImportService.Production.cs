@@ -4,7 +4,7 @@
 // 文件名称：TaktMesAccdbImportService.Production.cs
 // 创建时间：2026-12-19
 // 创建人：Takt365(Cursor AI)
-// 功能描述：order.accdb → PP_SapOrders。只处理工厂 C100。已有工单号+物料则全量更新 C001–C009。没有则新增全量。
+// 功能描述：order / serial / st / item / model 写入既有生产表。空行不写入。除 item 外只处理工厂 C100。item 的 C100 全量写入，H100 只覆盖检查标识。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -25,6 +25,18 @@ public sealed partial class TaktMesAccdbImportService
     /// <summary>
     /// order.accdb → PP_SapOrders。只处理工厂 C100。已有工单号+物料则全量更新 C001–C009。没有则新增全量。
     /// </summary>
+    /// <param name="table">
+    /// order.accdb 源表。
+    /// </param>
+    /// <param name="now">
+    /// 本次写入时间。
+    /// </param>
+    /// <param name="op">
+    /// 操作人，截断到 50 字符。
+    /// </param>
+    /// <returns>
+    /// 新增行数与更新行数。每一条 C100 源行计一次。
+    /// </returns>
     private (int Inserted, int Updated) UpsertOrders(DataTable table, DateTime now, string op)
     {
         RequireColumns(table, 9, "order.accdb");
@@ -32,49 +44,45 @@ public sealed partial class TaktMesAccdbImportService
         foreach (DataRow row in table.Rows)
         {
             var mapped = MapOrder(row);
-            if (mapped.D_SAP_COOIS_C001 == "C100")
+            if (IsC100Order(mapped))
                 rows.Add(mapped);
         }
 
+        var existing = _ordersRepository.GetListAsync(x => x.IsDelete >= 0, true).GetAwaiter().GetResult();
+        var byKey = GroupOrders(existing);
         var inserted = 0;
         var updated = 0;
-        var existed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
-            var matches = _ordersRepository.GetListAsync(x => x.D_SAP_COOIS_C002 == row.D_SAP_COOIS_C002 && x.D_SAP_COOIS_C003 == row.D_SAP_COOIS_C003, true).GetAwaiter().GetResult();
-            if (matches.Count == 0)
-                continue;
-
-            existed.Add(OrderKey(row.D_SAP_COOIS_C002, row.D_SAP_COOIS_C003));
-            foreach (var item in matches)
+            var key = OrderKey(row.D_SAP_COOIS_C002, row.D_SAP_COOIS_C003);
+            if (byKey.TryGetValue(key, out var matches) && matches.Count > 0)
             {
-                item.D_SAP_COOIS_C001 = row.D_SAP_COOIS_C001;
-                item.D_SAP_COOIS_C002 = row.D_SAP_COOIS_C002;
-                item.D_SAP_COOIS_C003 = row.D_SAP_COOIS_C003;
-                item.D_SAP_COOIS_C004 = row.D_SAP_COOIS_C004;
-                item.D_SAP_COOIS_C005 = row.D_SAP_COOIS_C005;
-                item.D_SAP_COOIS_C006 = row.D_SAP_COOIS_C006;
-                item.D_SAP_COOIS_C007 = row.D_SAP_COOIS_C007;
-                item.D_SAP_COOIS_C008 = row.D_SAP_COOIS_C008;
-                item.D_SAP_COOIS_C009 = row.D_SAP_COOIS_C009;
-                item.IsDelete = 0;
-                item.Modifier = op;
-                item.ModifyTime = now;
-                TaktDtoValidator.EnsureEntityValid<TaktPpSapOrdersImportDto>(item);
-                _ordersRepository.UpdateAsync(item).GetAwaiter().GetResult();
-            }
+                foreach (var item in matches)
+                {
+                    item.D_SAP_COOIS_C001 = row.D_SAP_COOIS_C001;
+                    item.D_SAP_COOIS_C002 = row.D_SAP_COOIS_C002;
+                    item.D_SAP_COOIS_C003 = row.D_SAP_COOIS_C003;
+                    item.D_SAP_COOIS_C004 = row.D_SAP_COOIS_C004;
+                    item.D_SAP_COOIS_C005 = row.D_SAP_COOIS_C005;
+                    item.D_SAP_COOIS_C006 = row.D_SAP_COOIS_C006;
+                    item.D_SAP_COOIS_C007 = row.D_SAP_COOIS_C007;
+                    item.D_SAP_COOIS_C008 = row.D_SAP_COOIS_C008;
+                    item.D_SAP_COOIS_C009 = row.D_SAP_COOIS_C009;
+                    item.IsDelete = 0;
+                    item.Modifier = op;
+                    item.ModifyTime = now;
+                    TaktDtoValidator.EnsureEntityValid<TaktPpSapOrdersImportDto>(item);
+                    _ordersRepository.UpdateAsync(item).GetAwaiter().GetResult();
+                }
 
-            updated++;
-        }
-
-        foreach (var row in rows)
-        {
-            if (existed.Contains(OrderKey(row.D_SAP_COOIS_C002, row.D_SAP_COOIS_C003)))
+                updated++;
                 continue;
+            }
 
             StampNewOrder(row, now, op);
             TaktDtoValidator.EnsureEntityValid<TaktPpSapOrdersImportDto>(row);
             _ordersRepository.CreateAsync(row).GetAwaiter().GetResult();
+            byKey[key] = [row];
             inserted++;
         }
 
@@ -82,8 +90,20 @@ public sealed partial class TaktMesAccdbImportService
     }
 
     /// <summary>
-    /// serial.accdb 第 1 列跳过，其后 4 列对应 C001–C004。工单+物料+序列号已存在则全量更新，否则新增全量。
+    /// serial.accdb 第 1 列跳过，其后 4 列对应 C001–C004。只处理工厂 C100。空行不写入。工单+物料+序列号已存在则全量更新，否则新增全量。
     /// </summary>
+    /// <param name="table">
+    /// serial.accdb 源表。
+    /// </param>
+    /// <param name="now">
+    /// 本次写入时间。
+    /// </param>
+    /// <param name="op">
+    /// 操作人，截断到 50 字符。
+    /// </param>
+    /// <returns>
+    /// 新增行数与更新行数。每一条 C100 非空源行计一次。
+    /// </returns>
     private (int Inserted, int Updated) UpsertSerials(DataTable table, DateTime now, string op)
     {
         RequireColumns(table, 5, "serial.accdb");
@@ -95,6 +115,9 @@ public sealed partial class TaktMesAccdbImportService
             var orderNo = Fit(CellText(row[2]), 10);
             var material = Fit(CellText(row[3]), 20);
             var serial = Fit(CellText(row[4]), 40);
+            if (!IsC100Serial(plant, orderNo, serial))
+                continue;
+
             var matches = _orderSerialRepository.GetListAsync(x =>
                     x.D_SAP_SER05_C002 == orderNo
                     && x.D_SAP_SER05_C003 == material
@@ -140,8 +163,20 @@ public sealed partial class TaktMesAccdbImportService
     }
 
     /// <summary>
-    /// st.accdb → PP_SapManhour。键为物料 + 工作中心。已存在则全量更新 Z001–Z008，否则新增全量。
+    /// st.accdb → PP_SapManhour。只处理工厂 C100。空行不写入。键为物料 + 工作中心。已存在则全量更新 Z001–Z008，否则新增全量。
     /// </summary>
+    /// <param name="table">
+    /// st.accdb 源表。
+    /// </param>
+    /// <param name="now">
+    /// 本次写入时间。
+    /// </param>
+    /// <param name="op">
+    /// 操作人，截断到 50 字符。
+    /// </param>
+    /// <returns>
+    /// 新增行数与更新行数。每一条 C100 非空源行计一次。
+    /// </returns>
     private (int Inserted, int Updated) UpsertManhours(DataTable table, DateTime now, string op)
     {
         RequireColumns(table, 8, "st.accdb");
@@ -149,15 +184,19 @@ public sealed partial class TaktMesAccdbImportService
         var updated = 0;
         foreach (DataRow row in table.Rows)
         {
+            var plant = Fit(CellText(row[0]), 4);
             var material = Fit(CellText(row[1]), 20);
             var center = Fit(CellText(row[2]), 10);
+            if (!IsC100Manhour(plant, material))
+                continue;
+
             var matches = _manhourRepository.GetListAsync(x => x.D_SAP_ZPBLD_Z002 == material && x.D_SAP_ZPBLD_Z003 == center, true).GetAwaiter().GetResult();
             if (matches.Count == 0)
             {
                 var manhourEntity = new TaktPpSapManhour
                 {
                     Guid = Guid.NewGuid(),
-                    D_SAP_ZPBLD_Z001 = Fit(CellText(row[0]), 4),
+                    D_SAP_ZPBLD_Z001 = plant,
                     D_SAP_ZPBLD_Z002 = material,
                     D_SAP_ZPBLD_Z003 = center,
                     D_SAP_ZPBLD_Z004 = Fit(CellText(row[3]), 40),
@@ -179,7 +218,7 @@ public sealed partial class TaktMesAccdbImportService
 
             foreach (var item in matches)
             {
-                item.D_SAP_ZPBLD_Z001 = Fit(CellText(row[0]), 4);
+                item.D_SAP_ZPBLD_Z001 = plant;
                 item.D_SAP_ZPBLD_Z002 = material;
                 item.D_SAP_ZPBLD_Z003 = center;
                 item.D_SAP_ZPBLD_Z004 = Fit(CellText(row[3]), 40);
@@ -202,73 +241,95 @@ public sealed partial class TaktMesAccdbImportService
 
     /// <summary>
     /// item.accdb 第 1 列跳过，其后 34 列对应 Z001–Z034。
-    /// C100 只处理品目タイプ为 ROH、FERT、HALB 的行：按物料全量更新 Z001–Z034 并补新增。
+    /// C100 全量处理：按物料全量更新 Z001–Z034 并补新增。空行不写入。
     /// 同物料若还有 H100 行，C100 全量写完后再用 H100 的検査中在庫登録覆盖 C100 的 D_SAP_ZCA1D_Z019。
-    /// H100 不新增；目标库没有该 C100 物料则跳过。
+    /// H100 不新增；目标库没有该 C100 物料则跳过。H100 覆盖单独计入更新。
     /// </summary>
-    private (int Inserted, int Updated) UpsertMaterials(DataTable table, DateTime now, string op)
+    /// <param name="table">
+    /// item.accdb 源表。
+    /// </param>
+    /// <param name="now">
+    /// 本次写入时间。
+    /// </param>
+    /// <param name="op">
+    /// 操作人，截断到 50 字符。
+    /// </param>
+    /// <returns>
+    /// C100 新增、C100 更新、H100 新增、H100 更新。H100 新增固定为 0。
+    /// </returns>
+    private (int Inserted, int Updated, int H100Inserted, int H100Updated) UpsertMaterials(DataTable table, DateTime now, string op)
     {
         RequireColumns(table, 35, "item.accdb");
         var rows = new List<TaktPpSapMaterial>();
         foreach (DataRow row in table.Rows)
             rows.Add(MapMaterial(row));
 
+        var existing = _materialRepository.GetListAsync(x => x.IsDelete >= 0, true).GetAwaiter().GetResult();
+        var byMaterial = GroupMaterials(existing);
         var inserted = 0;
         var updated = 0;
-        var existed = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var row in rows.Where(x => x.D_SAP_ZCA1D_Z001 == "C100" && IsHandledMaterialType(x.D_SAP_ZCA1D_Z004)))
+        foreach (var row in rows.Where(IsC100Material))
         {
-            var matches = _materialRepository.GetListAsync(x => x.D_SAP_ZCA1D_Z002 == row.D_SAP_ZCA1D_Z002, true).GetAwaiter().GetResult();
-            if (matches.Count == 0)
-                continue;
-
-            existed.Add(row.D_SAP_ZCA1D_Z002);
-            foreach (var item in matches)
+            if (byMaterial.TryGetValue(row.D_SAP_ZCA1D_Z002, out var matches) && matches.Count > 0)
             {
-                ApplyMaterial(item, row);
-                item.IsDelete = 0;
-                item.Modifier = op;
-                item.ModifyTime = now;
-                TaktDtoValidator.EnsureEntityValid<TaktPpSapMaterialImportDto>(item);
-                _materialRepository.UpdateAsync(item).GetAwaiter().GetResult();
-            }
+                foreach (var item in matches)
+                {
+                    ApplyMaterial(item, row);
+                    item.IsDelete = 0;
+                    item.Modifier = op;
+                    item.ModifyTime = now;
+                    TaktDtoValidator.EnsureEntityValid<TaktPpSapMaterialImportDto>(item);
+                    _materialRepository.UpdateAsync(item).GetAwaiter().GetResult();
+                }
 
-            updated++;
-        }
-
-        foreach (var row in rows.Where(x => x.D_SAP_ZCA1D_Z001 == "C100" && IsHandledMaterialType(x.D_SAP_ZCA1D_Z004)))
-        {
-            if (existed.Contains(row.D_SAP_ZCA1D_Z002))
+                updated++;
                 continue;
+            }
 
             StampNewMaterial(row, now, op);
             TaktDtoValidator.EnsureEntityValid<TaktPpSapMaterialImportDto>(row);
             _materialRepository.CreateAsync(row).GetAwaiter().GetResult();
+            byMaterial[row.D_SAP_ZCA1D_Z002] = [row];
             inserted++;
         }
 
-        foreach (var row in rows.Where(x => x.D_SAP_ZCA1D_Z001 == "H100"))
+        var h100Updated = 0;
+        foreach (var row in rows.Where(IsH100Material))
         {
-            var matches = _materialRepository.GetListAsync(x => x.D_SAP_ZCA1D_Z001 == "C100" && x.D_SAP_ZCA1D_Z002 == row.D_SAP_ZCA1D_Z002, true).GetAwaiter().GetResult();
-            if (matches.Count == 0)
+            if (!byMaterial.TryGetValue(row.D_SAP_ZCA1D_Z002, out var matches) || matches.Count == 0)
                 continue;
 
-            foreach (var item in matches)
+            var patched = false;
+            foreach (var item in matches.Where(x => x.D_SAP_ZCA1D_Z001 == "C100"))
             {
                 item.D_SAP_ZCA1D_Z019 = row.D_SAP_ZCA1D_Z019;
                 TaktDtoValidator.EnsureEntityValid<TaktPpSapMaterialImportDto>(item);
                 _materialRepository.UpdateAsync(item).GetAwaiter().GetResult();
+                patched = true;
             }
 
-            updated++;
+            if (patched)
+                h100Updated++;
         }
 
-        return (inserted, updated);
+        return (inserted, updated, 0, h100Updated);
     }
 
     /// <summary>
-    /// model.accdb 第 1 列跳过，其后 3 列对应物料、机种、仕向。物料已存在则全量更新，否则新增全量。
+    /// model.accdb 第 1 列跳过，其后 3 列对应物料、机种、仕向。空行不写入。物料已存在则全量更新，否则新增全量。
     /// </summary>
+    /// <param name="table">
+    /// model.accdb 源表。
+    /// </param>
+    /// <param name="now">
+    /// 本次写入时间。
+    /// </param>
+    /// <param name="op">
+    /// 操作人，截断到 50 字符。
+    /// </param>
+    /// <returns>
+    /// 新增行数与更新行数。每一条物料非空的源行计一次。
+    /// </returns>
     private (int Inserted, int Updated) UpsertModels(DataTable table, DateTime now, string op)
     {
         RequireColumns(table, 4, "model.accdb");
@@ -279,6 +340,9 @@ public sealed partial class TaktMesAccdbImportService
             var material = Fit(CellText(row[1]), 20);
             var model = Fit(CellText(row[2]), 40);
             var dest = Fit(CellText(row[3]), 40);
+            if (IsBlank(material))
+                continue;
+
             var matches = _modelDestRepository.GetListAsync(x => x.D_SAP_DEST_Z001 == material, true).GetAwaiter().GetResult();
             if (matches.Count == 0)
             {
@@ -332,19 +396,246 @@ public sealed partial class TaktMesAccdbImportService
             D_SAP_COOIS_C009 = Fit(CellText(row[8]), 5)
         };
 
-    private static bool IsHandledMaterialType(string? materialType)
-        => materialType is "ROH" or "FERT" or "HALB";
+    /// <summary>
+    /// 判断工单是否为可同步的 C100 非空行。
+    /// </summary>
+    /// <param name="row">
+    /// 已映射工单。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且工单号、物料均非空时为 true。
+    /// </returns>
+    private static bool IsC100Order(TaktPpSapOrders row)
+        => row.D_SAP_COOIS_C001 == "C100"
+            && !IsBlank(row.D_SAP_COOIS_C002)
+            && !IsBlank(row.D_SAP_COOIS_C003);
 
-    private static int CountHandledMaterials(DataTable table)
+    /// <summary>
+    /// 判断序列号是否为可同步的 C100 非空行。
+    /// </summary>
+    /// <param name="plant">
+    /// 工厂。
+    /// </param>
+    /// <param name="orderNo">
+    /// 工单号。
+    /// </param>
+    /// <param name="serial">
+    /// 序列号。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且工单号、序列号均非空时为 true。
+    /// </returns>
+    private static bool IsC100Serial(string plant, string orderNo, string serial)
+        => plant == "C100" && !IsBlank(orderNo) && !IsBlank(serial);
+
+    /// <summary>
+    /// 判断工时是否为可同步的 C100 非空行。
+    /// </summary>
+    /// <param name="plant">
+    /// 工厂。
+    /// </param>
+    /// <param name="material">
+    /// 物料。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且物料非空时为 true。
+    /// </returns>
+    private static bool IsC100Manhour(string plant, string material)
+        => plant == "C100" && !IsBlank(material);
+
+    /// <summary>
+    /// 判断物料是否为可同步的 C100 非空行。
+    /// </summary>
+    /// <param name="row">
+    /// 已映射物料。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且物料号非空时为 true。
+    /// </returns>
+    private static bool IsC100Material(TaktPpSapMaterial row)
+        => row.D_SAP_ZCA1D_Z001 == "C100" && !IsBlank(row.D_SAP_ZCA1D_Z002);
+
+    /// <summary>
+    /// 判断物料是否为可同步的 H100 非空行。
+    /// </summary>
+    /// <param name="row">
+    /// 已映射物料。
+    /// </param>
+    /// <returns>
+    /// 工厂为 H100 且物料号非空时为 true。
+    /// </returns>
+    private static bool IsH100Material(TaktPpSapMaterial row)
+        => row.D_SAP_ZCA1D_Z001 == "H100" && !IsBlank(row.D_SAP_ZCA1D_Z002);
+
+    /// <summary>
+    /// 判断文本是否为空。
+    /// </summary>
+    /// <param name="text">
+    /// 待判断文本。
+    /// </param>
+    /// <returns>
+    /// 空或空白时为 true。
+    /// </returns>
+    private static bool IsBlank(string? text)
+        => string.IsNullOrWhiteSpace(text);
+
+    /// <summary>
+    /// 统计工厂 C100 的非空工单行。
+    /// </summary>
+    /// <param name="table">
+    /// order.accdb 源表。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且工单号、物料均非空的行数。
+    /// </returns>
+    private static int CountC100Orders(DataTable table)
     {
         var count = 0;
         foreach (DataRow row in table.Rows)
         {
-            if (IsHandledMaterialType(Fit(CellText(row[4]), 4)))
+            if (IsC100Order(MapOrder(row)))
                 count++;
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// 统计工厂 C100 的非空序列号行。
+    /// </summary>
+    /// <param name="table">
+    /// serial.accdb 源表。第 1 列跳过。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且工单号、序列号均非空的行数。
+    /// </returns>
+    private static int CountC100Serials(DataTable table)
+    {
+        var count = 0;
+        foreach (DataRow row in table.Rows)
+        {
+            if (IsC100Serial(Fit(CellText(row[1]), 4), Fit(CellText(row[2]), 10), Fit(CellText(row[4]), 40)))
+                count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// 统计工厂 C100 的非空工时行。
+    /// </summary>
+    /// <param name="table">
+    /// st.accdb 源表。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且物料非空的行数。
+    /// </returns>
+    private static int CountC100Manhours(DataTable table)
+    {
+        var count = 0;
+        foreach (DataRow row in table.Rows)
+        {
+            if (IsC100Manhour(Fit(CellText(row[0]), 4), Fit(CellText(row[1]), 20)))
+                count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// 统计工厂 C100 的全部非空物料行。
+    /// </summary>
+    /// <param name="table">
+    /// item.accdb 源表。第 1 列跳过。
+    /// </param>
+    /// <returns>
+    /// 工厂为 C100 且物料号非空的行数。
+    /// </returns>
+    private static int CountC100Materials(DataTable table)
+    {
+        var count = 0;
+        foreach (DataRow row in table.Rows)
+        {
+            if (IsC100Material(MapMaterial(row)))
+                count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// 统计物料号非空的机种仕向行。
+    /// </summary>
+    /// <param name="table">
+    /// model.accdb 源表。第 1 列跳过。
+    /// </param>
+    /// <returns>
+    /// 物料号非空的行数。
+    /// </returns>
+    private static int CountHandledModels(DataTable table)
+    {
+        var count = 0;
+        foreach (DataRow row in table.Rows)
+        {
+            if (!IsBlank(Fit(CellText(row[1]), 20)))
+                count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// 按工单号+物料分组已有工单。
+    /// </summary>
+    /// <param name="rows">
+    /// 目标库工单。
+    /// </param>
+    /// <returns>
+    /// 键到工单列表。
+    /// </returns>
+    private static Dictionary<string, List<TaktPpSapOrders>> GroupOrders(List<TaktPpSapOrders> rows)
+    {
+        var byKey = new Dictionary<string, List<TaktPpSapOrders>>(StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            var key = OrderKey(row.D_SAP_COOIS_C002, row.D_SAP_COOIS_C003);
+            if (!byKey.TryGetValue(key, out var list))
+            {
+                list = [];
+                byKey[key] = list;
+            }
+
+            list.Add(row);
+        }
+
+        return byKey;
+    }
+
+    /// <summary>
+    /// 按物料号分组已有物料。
+    /// </summary>
+    /// <param name="rows">
+    /// 目标库物料。
+    /// </param>
+    /// <returns>
+    /// 物料号到物料列表。
+    /// </returns>
+    private static Dictionary<string, List<TaktPpSapMaterial>> GroupMaterials(List<TaktPpSapMaterial> rows)
+    {
+        var byMaterial = new Dictionary<string, List<TaktPpSapMaterial>>(StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            var key = row.D_SAP_ZCA1D_Z002 ?? string.Empty;
+            if (!byMaterial.TryGetValue(key, out var list))
+            {
+                list = [];
+                byMaterial[key] = list;
+            }
+
+            list.Add(row);
+        }
+
+        return byMaterial;
     }
 
     private static void ApplyMaterial(TaktPpSapMaterial target, TaktPpSapMaterial source)

@@ -24,21 +24,27 @@ public interface ITaktMailClient
     /// 文件名。
     /// </param>
     /// <param name="rowCount">
-    /// 行数。
+    /// 行数。item 为工厂 C100 同步行数。
     /// </param>
     /// <param name="inserted">
-    /// 新增数。
+    /// 新增数。item 为工厂 C100 新增数。
     /// </param>
     /// <param name="updated">
-    /// 更新数。
+    /// 更新数。item 为工厂 C100 更新数。
     /// </param>
     /// <param name="elapsed">
     /// 耗时。
     /// </param>
+    /// <param name="h100RowCount">
+    /// item 工厂 H100 同步行数。非 item 为 0。
+    /// </param>
+    /// <param name="h100Updated">
+    /// item 工厂 H100 更新数。H100 没有新增。
+    /// </param>
     /// <returns>
     /// 空串表示成功；非空为失败原因。
     /// </returns>
-    string SendCompletion(string fileName, int rowCount, int inserted, int updated, TimeSpan elapsed);
+    string SendCompletion(string fileName, int rowCount, int inserted, int updated, TimeSpan elapsed, int h100RowCount = 0, int h100Updated = 0);
 
     /// <summary>
     /// FTP 连接失败通知。

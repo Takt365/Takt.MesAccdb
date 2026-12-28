@@ -33,19 +33,43 @@ public sealed class TaktAccdbFileDownloadDto
     public string Status { get; init; } = string.Empty;
 
     /// <summary>
-    /// 源表行数。
+    /// 实际同步行数。
     /// </summary>
+    /// <remarks>
+    /// item 为工厂 C100 同步行数。
+    /// </remarks>
     public int RowCount { get; init; } = 0;
 
     /// <summary>
     /// 新增行数。
     /// </summary>
+    /// <remarks>
+    /// item 为工厂 C100 新增行数。
+    /// </remarks>
     public int Inserted { get; init; } = 0;
 
     /// <summary>
     /// 更新行数。
     /// </summary>
+    /// <remarks>
+    /// item 为工厂 C100 更新行数。
+    /// </remarks>
     public int Updated { get; init; } = 0;
+
+    /// <summary>
+    /// item 工厂 H100 同步行数。
+    /// </summary>
+    public int H100RowCount { get; init; } = 0;
+
+    /// <summary>
+    /// item 工厂 H100 新增行数。
+    /// </summary>
+    public int H100Inserted { get; init; } = 0;
+
+    /// <summary>
+    /// item 工厂 H100 更新行数。
+    /// </summary>
+    public int H100Updated { get; init; } = 0;
 
     /// <summary>
     /// 本地备份路径。
@@ -61,13 +85,25 @@ public sealed class TaktAccdbFileDownloadDto
     /// 界面汇总文案。
     /// </summary>
     public string Summary
-        => TaktUiRuntime.Fill(
-            "ui.text.statusfilenamerowrowcountnewinsertedupdadbe106.message",
-            ("Status", TaktUiRuntime.T(Status)),
-            ("FileName", FileName),
-            ("RowCount", RowCount.ToString()),
-            ("Inserted", Inserted.ToString()),
-            ("Updated", Updated.ToString()),
-            ("BackupPath", BackupPath),
-            ("Message", TaktUiRuntime.T(Message)));
+        => FileName.Equals("item.accdb", StringComparison.OrdinalIgnoreCase)
+            ? TaktUiRuntime.Fill(
+                "ui.text.statusfilenamec100rowh100row.message",
+                ("Status", TaktUiRuntime.T(Status)),
+                ("FileName", FileName),
+                ("RowCount", RowCount.ToString()),
+                ("Inserted", Inserted.ToString()),
+                ("Updated", Updated.ToString()),
+                ("H100RowCount", H100RowCount.ToString()),
+                ("H100Updated", H100Updated.ToString()),
+                ("BackupPath", BackupPath),
+                ("Message", TaktUiRuntime.T(Message)))
+            : TaktUiRuntime.Fill(
+                "ui.text.statusfilenamerowrowcountnewinsertedupdadbe106.message",
+                ("Status", TaktUiRuntime.T(Status)),
+                ("FileName", FileName),
+                ("RowCount", RowCount.ToString()),
+                ("Inserted", Inserted.ToString()),
+                ("Updated", Updated.ToString()),
+                ("BackupPath", BackupPath),
+                ("Message", TaktUiRuntime.T(Message)));
 }

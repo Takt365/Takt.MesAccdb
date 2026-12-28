@@ -114,6 +114,18 @@ public sealed partial class TaktMesAccdbImportService
         _mail = mail;
     }
 
+    /// <summary>
+    /// 将一张 accdb 表写入对应业务表，并返回实际同步统计。
+    /// </summary>
+    /// <param name="fileName">
+    /// 逻辑文件名，例如 order.accdb。
+    /// </param>
+    /// <param name="table">
+    /// 源表全部行。
+    /// </param>
+    /// <returns>
+    /// 同步行数、新增行数与更新行数。新增与更新之和等于同步行数。
+    /// </returns>
     public TaktAccdbImportDto Import(string fileName, DataTable table)
     {
         if (TaktStringHelper.IsNullOrWhiteSpace(_dbOptions.ConnectionString))
@@ -126,23 +138,31 @@ public sealed partial class TaktMesAccdbImportService
 
         var inserted = 0;
         var updated = 0;
+        var h100Inserted = 0;
+        var h100Updated = 0;
         var ecnNotices = new List<string>();
         _ecnRepository.BeginTran();
         try
         {
-            (inserted, updated) = kind switch
+            if (kind == AccdbKind.Material)
             {
-                AccdbKind.Header => UpsertHeaders(table, now, op, ecnNotices),
-                AccdbKind.Line => UpsertLines(table, now, op),
-                AccdbKind.Orders => UpsertOrders(table, now, op),
-                AccdbKind.Serial => UpsertSerials(table, now, op),
-                AccdbKind.Manhour => UpsertManhours(table, now, op),
-                AccdbKind.Material => UpsertMaterials(table, now, op),
-                AccdbKind.Model => UpsertModels(table, now, op),
-                _ => throw new InvalidOperationException(TaktUiRuntime.Fill(
-                    "ui.text.unimplementedfiletypefilename.message",
-                    ("fileName", fileName)))
-            };
+                (inserted, updated, h100Inserted, h100Updated) = UpsertMaterials(table, now, op);
+            }
+            else
+            {
+                (inserted, updated) = kind switch
+                {
+                    AccdbKind.Header => UpsertHeaders(table, now, op, ecnNotices),
+                    AccdbKind.Line => UpsertLines(table, now, op),
+                    AccdbKind.Orders => UpsertOrders(table, now, op),
+                    AccdbKind.Serial => UpsertSerials(table, now, op),
+                    AccdbKind.Manhour => UpsertManhours(table, now, op),
+                    AccdbKind.Model => UpsertModels(table, now, op),
+                    _ => throw new InvalidOperationException(TaktUiRuntime.Fill(
+                        "ui.text.unimplementedfiletypefilename.message",
+                        ("fileName", fileName)))
+                };
+            }
 
             _ecnRepository.CommitTran();
         }
@@ -151,6 +171,12 @@ public sealed partial class TaktMesAccdbImportService
             _ecnRepository.RollbackTran();
             throw;
         }
+
+        var handled = CountHandledRows(kind, table);
+        EnsureSyncCounts(fileName, handled, inserted, updated);
+        var h100Handled = h100Inserted + h100Updated;
+        if (kind == AccdbKind.Material)
+            EnsureSyncCounts(fileName + " H100", h100Handled, h100Inserted, h100Updated);
 
         var target = TargetOf(kind);
         var warning = string.Empty;
@@ -162,14 +188,35 @@ public sealed partial class TaktMesAccdbImportService
         }
         return new TaktAccdbImportDto
         {
-            RowCount = kind == AccdbKind.Material ? CountHandledMaterials(table) : table.Rows.Count,
+            RowCount = handled,
             Inserted = inserted,
             Updated = updated,
+            H100RowCount = h100Handled,
+            H100Inserted = h100Inserted,
+            H100Updated = h100Updated,
             Target = target,
             Warning = warning
         };
     }
 
+    /// <summary>
+    /// 按设变号写入 PP_SapEcn。设变号为空的行不写入、不计数。
+    /// </summary>
+    /// <param name="table">
+    /// ec.accdb 源表。
+    /// </param>
+    /// <param name="now">
+    /// 本次写入时间。
+    /// </param>
+    /// <param name="op">
+    /// 操作人，截断到 50 字符。
+    /// </param>
+    /// <param name="ecnNotices">
+    /// 新增设变号通知内容。
+    /// </param>
+    /// <returns>
+    /// 新增行数与更新行数。
+    /// </returns>
     private (int Inserted, int Updated) UpsertHeaders(DataTable table, DateTime now, string op, List<string> ecnNotices)
     {
         RequireColumns(table, HeaderLengths.Length, "ec.accdb");
@@ -220,6 +267,21 @@ public sealed partial class TaktMesAccdbImportService
         return (inserted, updated);
     }
 
+    /// <summary>
+    /// 按多键写入 PP_SapEcnSub。设变号为空的行不写入、不计数。
+    /// </summary>
+    /// <param name="table">
+    /// ec_sub.accdb 源表。
+    /// </param>
+    /// <param name="now">
+    /// 本次写入时间。
+    /// </param>
+    /// <param name="op">
+    /// 操作人，截断到 50 字符。
+    /// </param>
+    /// <returns>
+    /// 新增行数与更新行数。
+    /// </returns>
     private (int Inserted, int Updated) UpsertLines(DataTable table, DateTime now, string op)
     {
         RequireColumns(table, 17, "ec_sub.accdb");
@@ -367,6 +429,92 @@ public sealed partial class TaktMesAccdbImportService
             _ => throw new InvalidOperationException("ui.text.unknownuploaddestination.message")
         };
 
+    /// <summary>
+    /// 统计本次实际同步的源行数。
+    /// </summary>
+    /// <param name="kind">
+    /// 文件种类。
+    /// </param>
+    /// <param name="table">
+    /// 源表。
+    /// </param>
+    /// <returns>
+    /// 参与新增或更新的源行数。空行不计入。
+    /// 除 item 外，有工厂列的文件只计 C100。item 只计工厂 C100。
+    /// </returns>
+    private static int CountHandledRows(AccdbKind kind, DataTable table)
+        => kind switch
+        {
+            AccdbKind.Header => CountCodedRows(table, HeaderLengths[0]),
+            AccdbKind.Line => CountCodedRows(table, 6),
+            AccdbKind.Orders => CountC100Orders(table),
+            AccdbKind.Serial => CountC100Serials(table),
+            AccdbKind.Manhour => CountC100Manhours(table),
+            AccdbKind.Material => CountC100Materials(table),
+            AccdbKind.Model => CountHandledModels(table),
+            _ => table.Rows.Count
+        };
+
+    /// <summary>
+    /// 统计第 1 列设变号非空的行。
+    /// </summary>
+    /// <param name="table">
+    /// 源表。
+    /// </param>
+    /// <param name="maxLength">
+    /// 设变号最大长度。
+    /// </param>
+    /// <returns>
+    /// 设变号非空行数。
+    /// </returns>
+    private static int CountCodedRows(DataTable table, int maxLength)
+    {
+        var count = 0;
+        foreach (DataRow row in table.Rows)
+        {
+            if (Fit(CellText(row[0]).TrimEnd(), maxLength).Length > 0)
+                count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// 核对新增与更新之和等于实际同步行数。
+    /// </summary>
+    /// <param name="fileName">
+    /// 逻辑文件名。
+    /// </param>
+    /// <param name="handled">
+    /// 实际同步行数。
+    /// </param>
+    /// <param name="inserted">
+    /// 新增行数。
+    /// </param>
+    /// <param name="updated">
+    /// 更新行数。
+    /// </param>
+    private static void EnsureSyncCounts(string fileName, int handled, int inserted, int updated)
+    {
+        if (inserted + updated == handled)
+            return;
+
+        throw new InvalidOperationException(
+            fileName + " 同步计数不一致：同步 " + handled + "，新增 " + inserted + "，更新 " + updated + "。");
+    }
+
+    /// <summary>
+    /// 校验源表列数。
+    /// </summary>
+    /// <param name="table">
+    /// 源表。
+    /// </param>
+    /// <param name="expected">
+    /// 期望列数。
+    /// </param>
+    /// <param name="fileName">
+    /// 逻辑文件名。
+    /// </param>
     private static void RequireColumns(DataTable table, int expected, string fileName)
     {
         if (table.Columns.Count == expected)

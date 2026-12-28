@@ -6769,6 +6769,11 @@ public static class TaktUiCatalog
         new("zh-CN", "ui.text.statuscontainsspecialcharacterspleas.invalid", "状态包含特殊字符，请修改后重试。"),
         new("zh-HK", "ui.text.statuscontainsspecialcharacterspleas.invalid", "狀態包含特殊字元，請修改後重試。"),
 
+        new("en-US", "ui.text.statusfilenamec100rowh100row.message", "{Status} {FileName} C100 Row {RowCount} New {Inserted} Update {Updated} H100 Row {H100RowCount} Update {H100Updated} {BackupPath} {Message}"),
+        new("ja-JP", "ui.text.statusfilenamec100rowh100row.message", "{Status} {FileName} C100 行 {RowCount} 新規 {Inserted} 更新 {Updated} H100 行 {H100RowCount} 更新 {H100Updated} {BackupPath} {Message}"),
+        new("zh-CN", "ui.text.statusfilenamec100rowh100row.message", "{Status}  {FileName}  C100 行 {RowCount}  新增 {Inserted}  更新 {Updated}  H100 行 {H100RowCount}  更新 {H100Updated}  {BackupPath}  {Message}"),
+        new("zh-HK", "ui.text.statusfilenamec100rowh100row.message", "{Status}  {FileName}  C100 行 {RowCount}  新增 {Inserted}  更新 {Updated}  H100 行 {H100RowCount}  更新 {H100Updated}  {BackupPath}  {Message}"),
+
         new("en-US", "ui.text.statusfilenamerowrowcountnewinsertedupdadbe106.message", "{Status} {FileName} Row {RowCount} New {Inserted} Update {Updated} {BackupPath} {Message}"),
         new("ja-JP", "ui.text.statusfilenamerowrowcountnewinsertedupdadbe106.message", "{Status} {FileName} 行 {RowCount} 新規 {Inserted} 更新 {Updated} {BackupPath} {Message}"),
         new("zh-CN", "ui.text.statusfilenamerowrowcountnewinsertedupdadbe106.message", "{Status}  {FileName}  行 {RowCount}  新增 {Inserted}  更新 {Updated}  {BackupPath}  {Message}"),

@@ -19,7 +19,7 @@ namespace Takt.Models.Dtos.Biz;
 /// </summary>
 /// <remarks>
 /// 对应实体 TaktPpSapOrders，表 PP_SapOrders。
-/// 来源文件：order.accdb。只处理工厂 C100。
+/// 来源文件：order.accdb。只处理工厂 C100。空行不写入。
 /// </remarks>
 public sealed class TaktPpSapOrdersDto
 {

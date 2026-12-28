@@ -18,19 +18,57 @@ namespace Takt.Models.Dtos.Biz;
 public sealed class TaktAccdbImportDto
 {
     /// <summary>
-    /// 源表行数。
+    /// 实际同步行数。
     /// </summary>
+    /// <remarks>
+    /// 等于本次新增与更新之和。空行不计入。
+    /// 除 item 外，有工厂列的文件只计 C100。
+    /// item 的本字段只计工厂 C100 的全部非空行。
+    /// </remarks>
     public int RowCount { get; init; } = 0;
 
     /// <summary>
     /// 新增行数。
     /// </summary>
+    /// <remarks>
+    /// 目标库中键不存在、本次插入的源行数。
+    /// item 的本字段只计工厂 C100。
+    /// </remarks>
     public int Inserted { get; init; } = 0;
 
     /// <summary>
     /// 更新行数。
     /// </summary>
+    /// <remarks>
+    /// 目标库中键已存在、本次覆盖的源行数。
+    /// item 的本字段只计工厂 C100。
+    /// </remarks>
     public int Updated { get; init; } = 0;
+
+    /// <summary>
+    /// item 工厂 H100 实际同步行数。
+    /// </summary>
+    /// <remarks>
+    /// 等于 H100 新增与更新之和。H100 不新增，本值等于实际覆盖检查标识的行数。
+    /// 非 item 文件为 0。
+    /// </remarks>
+    public int H100RowCount { get; init; } = 0;
+
+    /// <summary>
+    /// item 工厂 H100 新增行数。
+    /// </summary>
+    /// <remarks>
+    /// H100 不新增，固定为 0。
+    /// </remarks>
+    public int H100Inserted { get; init; } = 0;
+
+    /// <summary>
+    /// item 工厂 H100 更新行数。
+    /// </summary>
+    /// <remarks>
+    /// 用 H100 检查标识覆盖已有 C100 物料的行数。
+    /// </remarks>
+    public int H100Updated { get; init; } = 0;
 
     /// <summary>
     /// 目标表说明。

@@ -23,7 +23,7 @@ namespace Takt.Models.Entities.Biz;
 /// </summary>
 /// <remarks>
 /// 表名：PP_SapOrders。只读写既有表，禁止 CodeFirst 建表。
-/// 来源文件：order.accdb。只处理工厂 C100。
+/// 来源文件：order.accdb。只处理工厂 C100。空行不写入。
 /// </remarks>
 [SugarTable("PP_SapOrders", "SAP工单表")]
 public class TaktPpSapOrders

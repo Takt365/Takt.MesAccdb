@@ -23,7 +23,7 @@ namespace Takt.Models.Entities.Biz;
 /// </summary>
 /// <remarks>
 /// 表名：PP_SapOrderSerial。只读写既有表，禁止 CodeFirst 建表。
-/// 来源文件：serial.accdb。第 1 列跳过，其后 4 列对应 C001–C004。
+/// 来源文件：serial.accdb。第 1 列跳过，其后 4 列对应 C001–C004。只处理工厂 C100。空行不写入。
 /// </remarks>
 [SugarTable("PP_SapOrderSerial", "SAP工单序列号表")]
 public class TaktPpSapOrderSerial
