@@ -23,4 +23,3 @@ src/Takt.Wpf/MesAccdbMail.xml
 **/MesAccdbMail.xml
 !**/MesAccdbFtpSetting.example.xml
 !**/MesAccdbMail.example.xml
-.build-check/

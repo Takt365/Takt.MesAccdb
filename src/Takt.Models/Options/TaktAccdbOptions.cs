@@ -10,6 +10,8 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using Takt.Models.Helpers;
+
 namespace Takt.Models.Options;
 
 /// <summary>
@@ -86,9 +88,9 @@ public sealed class TaktAccdbOptions
     /// </summary>
     private static string ResolveDirectory(string configured, string folderName)
     {
-        if (!string.IsNullOrWhiteSpace(configured))
-            return Path.GetFullPath(configured.Trim());
+        if (!TaktStringHelper.IsNullOrWhiteSpace(configured))
+            return Takt.Models.Security.TaktPathGuard.RequireLocalPath(configured);
 
-        return Path.Combine(AppContext.BaseDirectory, folderName);
+        return Takt.Models.Security.TaktPathGuard.CombineInside(AppContext.BaseDirectory, folderName);
     }
 }

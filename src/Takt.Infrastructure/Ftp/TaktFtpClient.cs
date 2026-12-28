@@ -17,12 +17,16 @@ using FluentFTP.Exceptions;
 using Serilog;
 using Takt.Models.Options;
 
+using Takt.Models.Ports;
+using Takt.Models.Helpers;
+using Takt.Models.Common;
+
 namespace Takt.Infrastructure.Ftp;
 
 /// <summary>
 /// 列出并下载远程目录中的文件。数据连接、编码、重试取自配置。
 /// </summary>
-public sealed class TaktFtpClient
+public sealed class TaktFtpClient : ITaktFtpClient
 {
     /// <summary>
     /// 测试 FTP：连接、进入 RemoteRoot、按 FilePattern 列目录，不下载。
@@ -43,8 +47,14 @@ public sealed class TaktFtpClient
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
             client.Disconnect();
-            var msg =
-                $"FTP 连接成功  {options.Host}:{options.Port}  /{rel}  用户 {options.User}  匹配 {options.FilePattern} 共 {names.Length} 个文件";
+            var msg = TaktUiRuntime.Fill(
+                "ui.text.ftpconnectionsuccessfuloptionshostoptione5750a.success",
+                ("options.Host", options.Host),
+                ("options.Port", options.Port.ToString()),
+                ("rel", rel),
+                ("options.User", options.User),
+                ("options.FilePattern", options.FilePattern),
+                ("names.Length", names.Length.ToString()));
             Log.Information("{Message} 清单=[{List}]", msg, string.Join(", ", names));
             return msg;
         });
@@ -91,14 +101,14 @@ public sealed class TaktFtpClient
             Directory.CreateDirectory(Path.GetDirectoryName(localPath)!);
             if (File.Exists(localPath))
                 File.Delete(localPath);
-
             using var client = Create(options);
             client.Connect();
             SetDirectory(client, rel, options.CreateRemoteDir);
             var status = client.DownloadFile(localPath, remote, FtpLocalExists.Overwrite, FtpVerify.None);
             if (status == FtpStatus.Failed || !File.Exists(localPath))
-                throw new InvalidOperationException($"FTP 下载失败：{remote}");
-
+                throw new InvalidOperationException(TaktUiRuntime.Fill(
+                    "ui.text.ftpdownloadfailedremote.error",
+                    ("remote", remote)));
             Log.Information(
                 "FTP 下载完成 远程={Remote} 本地={Local} 字节={Bytes}",
                 remote,
@@ -151,11 +161,15 @@ public sealed class TaktFtpClient
             return;
 
         if (!createRemoteDir)
-            throw new InvalidOperationException($"FTP 远程目录不存在或不可用：{rel}");
+            throw new InvalidOperationException(TaktUiRuntime.Fill(
+                "ui.text.ftpremotedirectorydoesnotexistorisunavailablerel.message",
+                ("rel", rel)));
 
         client.CreateDirectory(rel, force: true);
         if (!TrySetWorkingDirectory(client, rel))
-            throw new InvalidOperationException($"FTP 远程目录创建后仍不可用：{rel}");
+            throw new InvalidOperationException(TaktUiRuntime.Fill(
+                "ui.text.ftpremotedirectorystillunavailableaftercd23fa2.message",
+                ("rel", rel)));
     }
 
     private static bool TrySetWorkingDirectory(FtpClient client, string rel)
@@ -207,9 +221,9 @@ public sealed class TaktFtpClient
 
     private static void Validate(TaktFtpOptions options)
     {
-        if (string.IsNullOrWhiteSpace(options.Host))
+        if (TaktStringHelper.IsNullOrWhiteSpace(options.Host))
             throw new InvalidOperationException("FTP 主机不能为空。");
-        if (string.IsNullOrWhiteSpace(options.RemoteDir))
+        if (TaktStringHelper.IsNullOrWhiteSpace(options.RemoteDir))
             throw new InvalidOperationException("FTP 远程目录不能为空。");
         if (options.Port is < 1 or > 65535)
             throw new InvalidOperationException("FTP 端口无效。");
@@ -232,13 +246,7 @@ public sealed class TaktFtpClient
 
     private static bool MatchesPattern(string name, string pattern)
     {
-        if (string.IsNullOrWhiteSpace(pattern) || pattern.Trim() == "*")
-            return true;
-
-        var escaped = Regex.Escape(pattern.Trim())
-            .Replace("\\*", ".*", StringComparison.Ordinal)
-            .Replace("\\?", ".", StringComparison.Ordinal);
-        return Regex.IsMatch(name, "^" + escaped + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return TaktRegexHelper.MatchesWildcard(name, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     private static FtpEncryptionMode ParseEncryption(string? raw)
@@ -263,7 +271,7 @@ public sealed class TaktFtpClient
 
     private static Encoding ResolveEncoding(string? raw)
     {
-        if (string.IsNullOrWhiteSpace(raw) || raw.Equals("utf-8", StringComparison.OrdinalIgnoreCase) || raw.Equals("utf8", StringComparison.OrdinalIgnoreCase))
+        if (TaktStringHelper.IsNullOrWhiteSpace(raw) || raw.Equals("utf-8", StringComparison.OrdinalIgnoreCase) || raw.Equals("utf8", StringComparison.OrdinalIgnoreCase))
             return Encoding.UTF8;
         try
         {

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mesデータ — マニュアル</title>
+  <style>
+    :root { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #34A853; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #81c995; }
+    }
+    :root[data-theme="light"] { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #34A853; }
+    :root[data-theme="dark"] { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #81c995; }
+    body { font-family: "Segoe UI", "Yu Gothic UI", "Microsoft YaHei", sans-serif; margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    header { padding: 20px 24px; border-bottom: 1px solid var(--bd); }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; color: var(--muted); }
+    nav { padding: 12px 24px; border-bottom: 1px solid var(--bd); display: flex; flex-wrap: wrap; gap: 12px; }
+    nav a { color: var(--accent); text-decoration: none; }
+    main { max-width: 880px; padding: 20px 24px 48px; }
+    h2 { font-size: 1.2rem; margin-top: 1.6em; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid var(--bd); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+    ul { padding-left: 1.25rem; }
+    img.shot { display: block; max-width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--bd); }
+    figure.shot { margin: 16px 0; }
+    figcaption { color: var(--muted); font-size: 0.92em; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mesデータ — マニュアル</h1>
+    <p>タクトを算出 · バランスを調整 · 生産ラインを安定化</p>
+    <p>FTP から accdb をダウンロードし、Sap_Data の既存生産テーブルへ書き込み、成功後にバックアップフォルダーへ移します。</p>
+  </header>
+  <nav>
+    <a href="#about">情報</a>
+    <a href="#first">初回起動</a>
+    <a href="#ui">ボタン</a>
+    <a href="#flow">処理フロー</a>
+    <a href="#config">設定ファイル</a>
+    <a href="#shots">画面</a>
+  </nav>
+  <main>
+    <h2 id="about">情報</h2>
+    <table>
+      <thead><tr><th>項目</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>プロジェクト名</td><td>Takt.MesAccdb</td></tr>
+        <tr><td>製品名</td><td>Mesデータ</td></tr>
+        <tr><td>開発者</td><td>Takt365</td></tr>
+        <tr><td>バージョン</td><td>0.1.0.0</td></tr>
+        <tr><td>ライセンス</td><td>専用ソフトウェア。許可なく複製、改変、配布、またはその他の目的で使用することはできません。</td></tr>
+        <tr><td>著作権</td><td>Copyright (c) 2025-2026 節拍科技有限公司。All rights reserved.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="first">初回起動</h2>
+    <ol>
+      <li>起動後にログインします（現在のドメインユーザー）。</li>
+      <li>フォルダー未選択のときは<strong>データルート</strong>を選びます（起点はドキュメント）。例：<code>C:\takt</code> → <code>DownFile</code>、<code>BackFile</code> を使用／作成し、<code>MesAccdbDirs.xml</code> に保存。次回は自動で再利用します。</li>
+      <li>プログラムのビット数に合う ACE をインストールしてください。不一致のときは画面に案内が出て、操作ボタンは使えません。</li>
+    </ol>
+
+    <h2 id="ui">ボタン</h2>
+    <table>
+      <thead><tr><th>ボタン</th><th>動作</th></tr></thead>
+      <tbody>
+        <tr><td>スケジュール</td><td>1 回／毎日／毎週／毎月を設定し、MesAccdbTask.xml へ書き込み、開始／停止</td></tr>
+        <tr><td>実行</td><td>順番にダウンロードして即時に書き込み</td></tr>
+        <tr><td>圧縮</td><td>年月を選択 → yyyyMM_manual.zip</td></tr>
+        <tr><td>FTP テスト</td><td>接続とフォルダー一覧のみ</td></tr>
+        <tr><td>フォルダー切替</td><td>データルートを再選択して保存</td></tr>
+        <tr><td>マニュアルを表示</td><td>この使用マニュアルを開く</td></tr>
+      </tbody>
+    </table>
+    <p>スケジュール実行中は、実行、圧縮、FTP テスト、フォルダー切替は使えません。</p>
+
+    <h2 id="flow">処理フロー</h2>
+    <ol>
+      <li>FTP リモートフォルダーを一覧します（既定 DTA_ec）。空なら終了。</li>
+      <li>順番：item → ec → ec_sub → order → serial → st → model（いずれも .accdb）。</li>
+      <li>キーが存在すれば更新、なければ追加。</li>
+      <li>成功：FTP 元を削除 → バックアップへ移動（yyyyMMdd_元ファイル名）。失敗はダウンロードフォルダーに残し、リモートは削除しません。</li>
+      <li>圧縮：スケジュールは毎月 1 日 00:00 → yyyyMM_task.zip。手動 → yyyyMM_manual.zip。</li>
+    </ol>
+    <table>
+      <thead><tr><th>ファイル</th><th>テーブル</th></tr></thead>
+      <tbody>
+        <tr><td>item.accdb</td><td>PP_SapMaterial</td></tr>
+        <tr><td>ec.accdb</td><td>PP_SapEcn</td></tr>
+        <tr><td>ec_sub.accdb</td><td>PP_SapEcnSub</td></tr>
+        <tr><td>order.accdb</td><td>PP_SapOrders</td></tr>
+        <tr><td>serial.accdb</td><td>PP_SapOrderSerial</td></tr>
+        <tr><td>st.accdb</td><td>PP_SapManhour</td></tr>
+        <tr><td>model.accdb</td><td>PP_SapModelDest</td></tr>
+      </tbody>
+    </table>
+    <p>メールブランド：[DTA IT部 - DBMesデータ]</p>
+
+    <h2 id="config">設定ファイル</h2>
+    <table>
+      <thead><tr><th>ファイル</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>appsettings.json</code></td><td>Sap_Data 接続文字列、InitDb、ファイル一覧</td></tr>
+        <tr><td><code>MesAccdbFtpSetting.xml</code></td><td>FTP（暗号化パスワード）</td></tr>
+        <tr><td><code>MesAccdbMail.xml</code></td><td>SMTP。完了／圧縮。設変リマインド</td></tr>
+        <tr><td><code>MesAccdbTask.xml</code></td><td>画面で保存したスケジュール</td></tr>
+        <tr><td><code>MesAccdbDirs.xml</code></td><td>データルート（実行時）</td></tr>
+      </tbody>
+    </table>
+    <h2 id="shots">画面</h2>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/login.png" alt="ログイン画面" />
+      <figcaption>ログイン画面</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/main.png" alt="メイン画面" />
+      <figcaption>メイン画面</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/ftp.png" alt="FTP サーバー" />
+      <figcaption>FTP サーバー</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/dirs.png" alt="フォルダー" />
+      <figcaption>フォルダー</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/system.png" alt="システム情報" />
+      <figcaption>システム情報</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/schedule.png" alt="スケジュール" />
+      <figcaption>スケジュール</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/perm.png" alt="ユーザー認証" />
+      <figcaption>ユーザー認証</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/language.png" alt="ローカライズ" />
+      <figcaption>ローカライズ</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/help.png" alt="マニュアルを表示" />
+      <figcaption>マニュアルを表示</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/license.png" alt="ライセンス" />
+      <figcaption>ライセンス</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/ja-JP/about.png" alt="情報" />
+      <figcaption>情報</figcaption>
+    </figure>
+  </main>
+</body>
+</html>

@@ -1,3 +1,15 @@
+// ========================================
+// 项目名称：节拍·Takt.MesAccdb
+// 命名空间：Takt.Infrastructure.Mail
+// 文件名称：TaktMailClient.cs
+// 创建时间：2026-12-19
+// 创建人：Takt365(Cursor AI)
+// 功能描述：用 MailKit 发信。SMTP 每次从程序目录 MesAccdbMail.xml 重新读取（/Root/Upload 与 /Root/ecn）。
+//
+// 版权信息：Copyright (c) 2026 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
 using System.Globalization;
 using System.Text;
 using MailKit;
@@ -9,14 +21,17 @@ using Takt.Infrastructure.Config;
 using Takt.Models.Options;
 using Takt.Models.Security;
 
+using Takt.Models.Ports;
+using Takt.Models.Helpers;
+
 namespace Takt.Infrastructure.Mail;
 
 /// <summary>
 /// 用 MailKit 发信。SMTP 每次从程序目录 MesAccdbMail.xml 重新读取（/Root/Upload 与 /Root/ecn）。
 /// </summary>
-public sealed class TaktMailClient
+public sealed class TaktMailClient : ITaktMailClient
 {
-    private const string UploadMailBrand = "DTA IT部 - DB生产数据";
+    private const string UploadMailBrand = "DTA IT部 - 数据库生产数据";
 
     /// <summary>
     /// 每个文件上传成功后的完成报告。未配置时不发送。失败不抛出。
@@ -34,8 +49,7 @@ public sealed class TaktMailClient
         var sentAt = DateTime.Now;
         var elapsedText = FormatElapsed(elapsed);
         var countText = rowCount.ToString("N0", CultureInfo.InvariantCulture);
-        var body = "电脑课 DB 管理员\r\n"
-            + "您好\r\n"
+        var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
             + "以下数据表\r\n"
             + fileName + "（共 " + countText + " 条记录）的上传已完成。\r\n"
@@ -51,7 +65,7 @@ public sealed class TaktMailClient
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
         message.Subject = "[" + UploadMailBrand + "] "
-            + sentAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " "
             + reportName
             + "（ "
@@ -76,14 +90,13 @@ public sealed class TaktMailClient
 
         var sentAt = DateTime.Now;
         var elapsedText = FormatElapsed(elapsed);
-        var body = "电脑课 DB 管理员\r\n"
-            + "您好\r\n"
+        var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
             + "FTP 连接失败，本次任务已退出，未进行下载上传。\r\n"
             + "本次耗时：" + elapsedText + "。\r\n"
             + "\r\n"
             + "错误详情：\r\n"
-            + (string.IsNullOrWhiteSpace(detail) ? "（无）" : detail)
+            + (TaktStringHelper.IsNullOrWhiteSpace(detail) ? "（无）" : detail)
             + "\r\n"
             + "\r\n"
             + Footer(sentAt);
@@ -93,7 +106,7 @@ public sealed class TaktMailClient
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
         message.Subject = "[" + UploadMailBrand + "] "
-            + sentAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " FTP 连接失败,"
             + elapsedText;
         message.Body = CreateTextBody(body, Encoding.UTF8);
@@ -114,15 +127,14 @@ public sealed class TaktMailClient
 
         var sentAt = DateTime.Now;
         var elapsedText = FormatElapsed(elapsed);
-        var trigger = string.IsNullOrWhiteSpace(triggerLabel) ? "压缩" : triggerLabel.Trim();
+        var trigger = TaktStringHelper.IsNullOrWhiteSpace(triggerLabel) ? "压缩" : triggerLabel.Trim();
         var zipText = zipFiles is { Count: > 0 }
             ? string.Join("、", zipFiles)
             : "（无新生成 zip，该范围无待处理散文件）";
-        var body = "电脑课 DB 管理员\r\n"
-            + "您好\r\n"
+        var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
             + "备份压缩已完成（" + trigger + "）。\r\n"
-            + "备份目录：" + (string.IsNullOrWhiteSpace(backupDir) ? "（未指定）" : backupDir) + "\r\n"
+            + "备份目录：" + (TaktStringHelper.IsNullOrWhiteSpace(backupDir) ? "（未指定）" : backupDir) + "\r\n"
             + "生成文件：" + zipText + "\r\n"
             + "本次耗时：" + elapsedText + "。\r\n"
             + "\r\n"
@@ -133,7 +145,7 @@ public sealed class TaktMailClient
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
         message.Subject = "[" + UploadMailBrand + "] "
-            + sentAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " 备份压缩成功（"
             + trigger
             + "）,"
@@ -156,16 +168,15 @@ public sealed class TaktMailClient
 
         var sentAt = DateTime.Now;
         var elapsedText = FormatElapsed(elapsed);
-        var trigger = string.IsNullOrWhiteSpace(triggerLabel) ? "压缩" : triggerLabel.Trim();
-        var body = "电脑课 DB 管理员\r\n"
-            + "您好\r\n"
+        var trigger = TaktStringHelper.IsNullOrWhiteSpace(triggerLabel) ? "压缩" : triggerLabel.Trim();
+        var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
             + "备份压缩失败（" + trigger + "）。\r\n"
-            + "备份目录：" + (string.IsNullOrWhiteSpace(backupDir) ? "（未指定）" : backupDir) + "\r\n"
+            + "备份目录：" + (TaktStringHelper.IsNullOrWhiteSpace(backupDir) ? "（未指定）" : backupDir) + "\r\n"
             + "本次耗时：" + elapsedText + "。\r\n"
             + "\r\n"
             + "错误详情：\r\n"
-            + (string.IsNullOrWhiteSpace(detail) ? "（无）" : detail)
+            + (TaktStringHelper.IsNullOrWhiteSpace(detail) ? "（无）" : detail)
             + "\r\n"
             + "\r\n"
             + Footer(sentAt);
@@ -175,7 +186,7 @@ public sealed class TaktMailClient
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
         message.Subject = "[" + UploadMailBrand + "] "
-            + sentAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " 备份压缩失败（"
             + trigger
             + "）,"
@@ -199,15 +210,14 @@ public sealed class TaktMailClient
         var reportName = ReportName(fileName);
         var sentAt = DateTime.Now;
         var elapsedText = FormatElapsed(elapsed);
-        var body = "电脑课 DB 管理员\r\n"
-            + "您好\r\n"
+        var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
             + "文件处理失败：\r\n"
             + fileName + "（" + reportName + "）\r\n"
             + "本次耗时：" + elapsedText + "。\r\n"
             + "\r\n"
             + "错误详情：\r\n"
-            + (string.IsNullOrWhiteSpace(detail) ? "（无）" : detail)
+            + (TaktStringHelper.IsNullOrWhiteSpace(detail) ? "（无）" : detail)
             + "\r\n"
             + "\r\n"
             + Footer(sentAt);
@@ -217,7 +227,7 @@ public sealed class TaktMailClient
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
         message.Subject = "[" + UploadMailBrand + "] "
-            + sentAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " "
             + reportName
             + "处理失败,"
@@ -241,8 +251,7 @@ public sealed class TaktMailClient
         var sentAt = DateTime.Now;
         var host = (ftpHost ?? string.Empty).Trim();
         var dir = (remoteDir ?? string.Empty).Trim().Trim('/');
-        var body = "电脑课 DB 管理员\r\n"
-            + "您好\r\n"
+        var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
             + "本次连接FTP（" + host + "）耗时：" + ftpElapsedMs.ToString(CultureInfo.InvariantCulture) + " 毫秒。\r\n"
             + "FTP服务器中" + dir + "为空，没有文件需要处理。\r\n"
@@ -254,7 +263,7 @@ public sealed class TaktMailClient
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
         message.Subject = "[" + UploadMailBrand + "] "
-            + sentAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " 目录为空通知";
         message.Body = CreateTextBody(body, Encoding.UTF8);
         return Send(endpoint, message, "目录为空通知");
@@ -274,15 +283,14 @@ public sealed class TaktMailClient
 
         var reportName = ReportName(fileName);
         var sentAt = DateTime.Now;
-        var body = "电脑课 DB 管理员\r\n"
-            + "您好\r\n"
+        var body = endpoint.FormatToGreeting() + "\r\n" + "您好\r\n"
             + "\r\n"
             + "远程服务器目录中不存在该文件：\r\n"
             + fileName + "（" + reportName + "）\r\n"
             + "本次不处理。\r\n"
             + "\r\n"
             + "当前远程清单：\r\n"
-            + (string.IsNullOrWhiteSpace(remoteInventory) ? "（空）" : remoteInventory)
+            + (TaktStringHelper.IsNullOrWhiteSpace(remoteInventory) ? "（空）" : remoteInventory)
             + "\r\n"
             + "\r\n"
             + Footer(sentAt);
@@ -292,7 +300,7 @@ public sealed class TaktMailClient
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
         message.Subject = "[" + UploadMailBrand + "] "
-            + sentAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " "
             + reportName
             + "文件不存在通知";
@@ -300,17 +308,26 @@ public sealed class TaktMailClient
         return Send(endpoint, message, "文件不存在通知");
     }
 
+    /// <summary>
+    /// 上传类通知邮件页脚。
+    /// </summary>
+    /// <param name="sentAt">
+    /// 发送时间。
+    /// </param>
+    /// <returns>
+    /// 联系方式、自动发送说明与版权行。
+    /// </returns>
+    /// <remarks>
+    /// 自动发送与勿回复只写一处：此邮件由系统自动发送，请勿直接回复。
+    /// </remarks>
     private static string Footer(DateTime sentAt)
-        => "本邮件由系统自动发送。\r\n"
-            + "本邮箱不接收回复，敬请谅解。\r\n"
-            + "\r\n"
-            + "如有疑问，请联系。\r\n"
+        => "如有疑问，请联系。\r\n"
             + "邮件地址：" + UploadMailBrand + " [ itsup@teac.com.cn ]\r\n"
             + "内线：696\r\n"
             + "\r\n"
             + "此邮件由系统自动发送，请勿直接回复。\r\n"
             + "Copyright (c) " + sentAt.Year.ToString(CultureInfo.InvariantCulture) + " Takt\r\n"
-            + sentAt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "\r\n";
+            + TaktDateHelper.FormatDateTime(sentAt, CultureInfo.InvariantCulture) + "\r\n";
 
     private static string FormatElapsed(TimeSpan elapsed)
     {
@@ -345,8 +362,17 @@ public sealed class TaktMailClient
     }
 
     /// <summary>
-    /// 设变新增通知。subjectCodes 是到当前行止已读到的设变号，分号分隔。
+    /// 设变新增通知。
     /// </summary>
+    /// <param name="subjectCodes">
+    /// 到当前行止已读到的设变号，分号分隔。
+    /// </param>
+    /// <returns>
+    /// 成功返回空串；失败返回原因。
+    /// </returns>
+    /// <remarks>
+    /// 正文写入设变号。自动发送与勿回复只写一处。
+    /// </remarks>
     public string SendNewEcn(string subjectCodes)
     {
         var endpoint = TaktXmlConfig.LoadEcnNew();
@@ -356,18 +382,20 @@ public sealed class TaktMailClient
             return "设变新增通知邮件未发送：未配置 SMTP。";
         }
 
-        var body = "Dear All,\r\n"
+        var codes = TaktStringHelper.IsNullOrWhiteSpace(subjectCodes) ? "（无）" : subjectCodes.Trim().TrimEnd(';');
+        var sentAt = DateTime.Now;
+        var body = endpoint.FormatToGreeting() + "\r\n"
             + "\r\n"
             + "此设变技术部门未处理。\r\n"
+            + "设变号：" + codes + "\r\n"
             + "请贵部门担当者及时处理为盼。\r\n"
             + "\r\n"
             + "よろしくお願いいたします。\r\n"
             + "\r\n"
-            + "\r\n"
-            + "「设变DB系统\r\n"
-            + DateTime.Now.ToString()
+            + "「设变数据库系统\r\n"
+            + TaktDateHelper.FormatDateTime(sentAt, CultureInfo.InvariantCulture)
             + "」\r\n"
-            + "このメッセージはDBシステムから自動で送信されている。\r\n\n";
+            + "此邮件由系统自动发送，请勿直接回复。\r\n";
 
         var message = new MimeMessage();
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
@@ -375,8 +403,8 @@ public sealed class TaktMailClient
             message.To.Add(CreateMailbox(to.Address, to.Name));
         foreach (var cc in endpoint.CcRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.Cc.Add(CreateMailbox(cc.Address, cc.Name));
-        message.Subject = "[设变DB系统] "
-            + DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        message.Subject = "[设变数据库系统] "
+            + TaktDateHelper.FormatDate(DateTime.Now, CultureInfo.InvariantCulture)
             + " 您有新的设变请及时处理";
         message.Body = CreateTextBody(body, Encoding.UTF8);
         message.XPriority = XMessagePriority.Low;
@@ -386,17 +414,17 @@ public sealed class TaktMailClient
     private static string Send(TaktSmtpEndpoint endpoint, MimeMessage message, string kind)
     {
         var host = (endpoint.Host ?? string.Empty).Trim();
-        var user = string.IsNullOrWhiteSpace(endpoint.UserName)
+        var user = TaktStringHelper.IsNullOrWhiteSpace(endpoint.UserName)
             ? (endpoint.FromAddress ?? string.Empty).Trim()
             : endpoint.UserName.Trim();
         var password = endpoint.Password ?? string.Empty;
         var security = ParseSecurity(endpoint.Security, endpoint.Port);
-        var pwdStatus = string.IsNullOrWhiteSpace(endpoint.PasswordLoadStatus)
+        var pwdStatus = TaktStringHelper.IsNullOrWhiteSpace(endpoint.PasswordLoadStatus)
             ? (password.Length > 0 ? "Ok" : "Unknown")
             : endpoint.PasswordLoadStatus;
 
         Log.Information(
-            "邮件发送诊断: 类型={Kind} SMTP={Smtp}:{Port} Security={Security} From={From} 用户={User} PasswordLoad={PwdStatus} 密文长度={CipherLen} 明文长度={PwdLen} 收件人={To} 主题={Subject}",
+            "邮件发送诊断: 类型={Kind} SMTP={Smtp}:{Port} Security={Security} From={From} 用户{User} PasswordLoad={PwdStatus} 密文长度={CipherLen} 明文长度={PwdLen} 收件人={To} 主题={Subject}",
             kind,
             host,
             endpoint.Port,
@@ -409,9 +437,9 @@ public sealed class TaktMailClient
             endpoint.ToAddress,
             message.Subject);
 
-        if (string.IsNullOrWhiteSpace(host))
+        if (TaktStringHelper.IsNullOrWhiteSpace(host))
             return Fail(kind, "配置错误：SMTP Server 未配置。");
-        if (string.IsNullOrWhiteSpace(user))
+        if (TaktStringHelper.IsNullOrWhiteSpace(user))
             return Fail(kind, "配置错误：SMTP 用户未配置。");
 
         if (pwdStatus is "MissingCipher" or "InvalidCipher" or "DecryptFailed" or "EmptyPlain"
@@ -458,7 +486,7 @@ public sealed class TaktMailClient
             stage = "Authenticate";
             if (!client.IsAuthenticated)
                 client.Authenticate(user, password);
-            Log.Information("邮件发送诊断: Authenticate 成功 用户={User}", user);
+            Log.Information("邮件发送诊断: Authenticate 成功 用户{User}", user);
 
             stage = "Send";
             client.Send(message);
@@ -475,7 +503,7 @@ public sealed class TaktMailClient
                 + password.Length
                 + "），但 SMTP 服务器拒绝认证。"
                 + " 阶段=" + stage
-                + " 用户=" + user
+                + " 用户" + user
                 + " SMTP=" + host + ":" + endpoint.Port
                 + " Security=" + security
                 + " 状态码=" + code
@@ -483,7 +511,7 @@ public sealed class TaktMailClient
                 + "。结论：不是 DPAPI/本地解密失败，是服务器认为账号或密码不正确。";
             Log.Error(
                 ex,
-                "邮件发送诊断: 结论=认证密码错误 PasswordLoad={PwdStatus} 明文长度={PwdLen} 用户={User} SMTP={Smtp}:{Port} Security={Security} StatusCode={Code} 服务器返回={SmtpMsg}",
+                "邮件发送诊断: 结论=认证密码错误 PasswordLoad={PwdStatus} 明文长度={PwdLen} 用户{User} SMTP={Smtp}:{Port} Security={Security} StatusCode={Code} 服务器返回={SmtpMsg}",
                 pwdStatus,
                 password.Length,
                 user,
@@ -505,7 +533,7 @@ public sealed class TaktMailClient
                 + " 消息=" + ex.Message;
             Log.Error(
                 ex,
-                "邮件发送诊断: 结论=连接或发送失败 阶段={Stage} SMTP={Smtp}:{Port} Security={Security} 用户={User} PasswordLoad={PwdStatus} 明文长度={PwdLen}",
+                "邮件发送诊断: 结论=连接或发送失败 阶段={Stage} SMTP={Smtp}:{Port} Security={Security} 用户{User} PasswordLoad={PwdStatus} 明文长度={PwdLen}",
                 stage,
                 host,
                 endpoint.Port,
@@ -544,7 +572,7 @@ public sealed class TaktMailClient
     /// </summary>
     private static SecureSocketOptions ParseSecurity(string value, int port)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (TaktStringHelper.IsNullOrWhiteSpace(value))
             return port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
 
         if (value.Equals("None", StringComparison.OrdinalIgnoreCase))
@@ -565,7 +593,7 @@ public sealed class TaktMailClient
     private static MailboxAddress CreateMailbox(string address, string name)
     {
         var addr = (address ?? string.Empty).Trim();
-        var display = string.IsNullOrWhiteSpace(name) ? addr : name.Trim();
+        var display = TaktStringHelper.IsNullOrWhiteSpace(name) ? addr : name.Trim();
         return new MailboxAddress(Encoding.UTF8, display, addr);
     }
 

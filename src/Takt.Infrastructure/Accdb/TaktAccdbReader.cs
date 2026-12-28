@@ -16,6 +16,9 @@ using SqlSugar.Access;
 using Serilog;
 using SqlSugar;
 
+using Takt.Models.Ports;
+using Takt.Models.Common;
+
 namespace Takt.Infrastructure.Accdb;
 
 /// <summary>
@@ -24,7 +27,7 @@ namespace Takt.Infrastructure.Accdb;
 /// <remarks>
 /// 优先选用与文件主名同名的用户表；否则取第一张非 MSys 表。
 /// </remarks>
-public sealed class TaktAccdbReader
+public sealed class TaktAccdbReader : ITaktAccdbReader
 {
     static TaktAccdbReader()
     {
@@ -34,9 +37,15 @@ public sealed class TaktAccdbReader
     /// <summary>
     /// 读取 accdb 中一张用户表的全部行。
     /// </summary>
-    /// <param name="path">本地 accdb 绝对路径。</param>
-    /// <param name="fileName">远程/逻辑文件名，用于日志与选表。</param>
-    /// <returns>表数据。</returns>
+    /// <param name="path">
+    /// 本地 accdb 绝对路径。
+    /// </param>
+    /// <param name="fileName">
+    /// 远程/逻辑文件名，用于日志与选表。
+    /// </param>
+    /// <returns>
+    /// 表数据。
+    /// </returns>
     public DataTable ReadUserTable(string path, string fileName)
     {
         if (!File.Exists(path))
@@ -64,7 +73,10 @@ public sealed class TaktAccdbReader
         }
         catch (Exception ex) when (ex is not InvalidOperationException and not FileNotFoundException)
         {
-            throw new InvalidOperationException($"无法通过 SqlSugar 打开 {fileName}。{ex.Message}", ex);
+            throw new InvalidOperationException(TaktUiRuntime.Fill(
+                "ui.text.unabletoopenfilenameviasqlsugarexmessage.message",
+                ("fileName", fileName),
+                ("ex.Message", ex.Message)), ex);
         }
     }
 
@@ -79,7 +91,9 @@ public sealed class TaktAccdbReader
             .Where(name => name.Length > 0 && !name.StartsWith("MSys", StringComparison.OrdinalIgnoreCase))
             .ToList();
         if (names.Count == 0)
-            throw new InvalidOperationException($"{fileName} 没有可用的用户表。");
+            throw new InvalidOperationException(TaktUiRuntime.Fill(
+                "ui.text.filenamenousertableavailable.message",
+                ("fileName", fileName)));
 
         var stem = Path.GetFileNameWithoutExtension(fileName);
         var preferred = names.FirstOrDefault(name => string.Equals(name, stem, StringComparison.OrdinalIgnoreCase));

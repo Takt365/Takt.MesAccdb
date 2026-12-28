@@ -1,12 +1,27 @@
+// ========================================
+// 项目名称：节拍·Takt.MesAccdb
+// 命名空间：Takt.Wpf.Scheduling
+// 文件名称：TaktAccdbDownloadJob.cs
+// 创建时间：2026-12-19
+// 创建人：Takt365(Cursor AI)
+// 功能描述：Hangfire 定时入口。只在登录成功并启动调度之后执行。
+//
+// 版权信息：Copyright (c) 2026 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
 using System.Diagnostics;
-using System.Text.Encodings.Web;
-using System.Text.Json;
+using Newtonsoft.Json;
 using Serilog;
-using Takt.Infrastructure.Config;
 using Takt.Models.Options;
-using Takt.Services.Interfaces;
+using Takt.Services.Interfaces.Auth;
+using Takt.Services.Interfaces.Biz;
 using Takt.Wpf.Services;
 using Takt.Wpf.ViewModels;
+
+using Takt.Models.Ports;
+using Takt.Models.Helpers;
+using Takt.Wpf.Localization;
 
 namespace Takt.Wpf.Scheduling;
 
@@ -15,26 +30,29 @@ namespace Takt.Wpf.Scheduling;
 /// </summary>
 public sealed class TaktAccdbDownloadJob
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerSettings JsonOptions = new()
     {
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        StringEscapeHandling = StringEscapeHandling.Default
     };
 
     private readonly ITaktMesAccdbDownloadService _downloadService;
-    private readonly TaktEcnDownloadViewModel _page;
-    private readonly ITaktOperLogService _operLogService;
+    private readonly TaktAccdbDownloadViewModel _page;
+    private readonly ITaktAccdbOperLogService _operLogService;
     private readonly TaktUiDispatch _ui;
     private readonly TaktRuntimeSettings _runtime;
     private readonly TaktHangfireScheduler _scheduler;
+    private readonly ITaktXmlConfig _config;
 
     public TaktAccdbDownloadJob(
         ITaktMesAccdbDownloadService downloadService,
-        TaktEcnDownloadViewModel page,
-        ITaktOperLogService operLogService,
+        TaktAccdbDownloadViewModel page,
+        ITaktAccdbOperLogService operLogService,
         TaktUiDispatch ui,
         TaktRuntimeSettings runtime,
-        TaktHangfireScheduler scheduler)
+        TaktHangfireScheduler scheduler,
+        ITaktXmlConfig config)
     {
+        _config = config;
         _downloadService = downloadService;
         _page = page;
         _operLogService = operLogService;
@@ -43,28 +61,31 @@ public sealed class TaktAccdbDownloadJob
         _scheduler = scheduler;
     }
 
-    private static object TaskLog()
+    private object TaskLog()
     {
-        if (!TaktXmlConfig.TryLoadTask(out var task))
+        if (!_config.TryLoadTask(out var task))
             return new { trigger = "hangfire", task = "MesAccdbTask.xml missing" };
 
         return new
         {
             trigger = "hangfire",
             mode = task.Mode,
-            date = task.Date.ToString("yyyy-MM-dd"),
-            time = task.Time.ToString(@"hh\:mm\:ss"),
+            date = TaktDateHelper.FormatDate(task.Date),
+            time = TaktDateHelper.FormatClock(task.Time),
             weekDays = task.WeekDays,
             monthDay = task.MonthDay,
             cron = task.IsOnce ? string.Empty : task.ToCron()
         };
     }
+    /// <summary>
+    /// 执行处理。
+    /// </summary>
 
     public void Run()
     {
-        if (!TaktXmlConfig.TryLoadTask(out var task))
+        if (!_config.TryLoadTask(out var task))
         {
-            const string missing = "未找到已保存的定时任务 MesAccdbTask.xml，跳过本次定时。";
+            const string missing = "ui.text.thesavedscheduledtaskmesaccdbtaskxmlwasnd7809e.message";
             Log.Error(missing);
             _ui.Post(() => _page.ShowScheduledSkip(missing));
             return;
@@ -73,7 +94,9 @@ public sealed class TaktAccdbDownloadJob
         var now = DateTime.Now;
         if (!task.IsOnce && task.IsBeforeStart(now))
         {
-            var wait = $"未到开始时间 {task.StartAt:yyyy-MM-dd HH:mm:ss}，跳过本次定时。";
+            var wait = TaktLocalizer.Fill(
+                "ui.text.thestarttimetaskstartatyyyymmddhhmmsshas28e4e0.message",
+                ("task.StartAt:yyyy-MM-dd HH:mm:ss", TaktDateHelper.FormatDateTime(task.StartAt)));
             Log.Information(wait);
             _ui.Post(() => _page.ShowScheduledSkip(wait));
             return;
@@ -81,7 +104,7 @@ public sealed class TaktAccdbDownloadJob
 
         if (task.IsWeekly && !task.MatchesWeekDay(now.DayOfWeek))
         {
-            var wait = $"今天不是每周任务选定的星期，跳过本次定时。";
+            var wait = TaktLocalizer.T("ui.text.todayisnottheweekselectedfortheweeklytasf68516.message");
             Log.Information(wait);
             _ui.Post(() => _page.ShowScheduledSkip(wait));
             return;
@@ -89,7 +112,9 @@ public sealed class TaktAccdbDownloadJob
 
         if (task.IsMonthly && now.Day != task.MonthDay)
         {
-            var wait = $"今天不是每月任务选定的 {task.MonthDay} 日，跳过本次定时。";
+            var wait = TaktLocalizer.Fill(
+                "ui.text.todayisnotthetaskmonthdaydayselectedfort216eff.message",
+                ("task.MonthDay", task.MonthDay.ToString()));
             Log.Information(wait);
             _ui.Post(() => _page.ShowScheduledSkip(wait));
             return;
@@ -97,8 +122,8 @@ public sealed class TaktAccdbDownloadJob
 
         if (_downloadService.IsRunning)
         {
-            DeferBusy(task, "已有下载上传或压缩在执行，本次定时延后 "
-                + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + " 分钟重试。");
+            DeferBusy(task, "ui.text.thereisalreadyadownloaduploadorcompressi9008aa.message"
+                + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + "ui.text.minutestotryagain.fragment");
             return;
         }
 
@@ -120,28 +145,19 @@ public sealed class TaktAccdbDownloadJob
             {
                 DeferBusy(
                     task,
-                    result.Message.TrimEnd('。') + "，延后 "
-                        + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + " 分钟重试。",
+                    result.Message.TrimEnd('。') + "ui.text.postpone.fragment"
+                        + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + "ui.text.minutestotryagain.fragment",
                     (int)watch.ElapsedMilliseconds);
                 return;
             }
 
-            var failed = result.Files.Any(x => x.Status == "失败");
+            var failed = result.Files.Any(x => x.Status == "ui.text.failed.error");
             var summaries = result.Files.Select(x => x.Summary).ToArray();
-            _operLogService.Write(
-                "download",
-                nameof(TaktAccdbDownloadJob),
-                JsonSerializer.Serialize(TaskLog(), JsonOptions),
-                JsonSerializer.Serialize(summaries, JsonOptions),
-                failed ? string.Join(Environment.NewLine, summaries.Where((_, i) => result.Files[i].Status == "失败")) : string.Empty,
-                !failed,
-                (int)watch.ElapsedMilliseconds,
-                _runtime.ConnectionString,
-                _runtime.InitDb);
+            _operLogService.Write("download", nameof(TaktAccdbDownloadJob), JsonConvert.SerializeObject(TaskLog(), JsonOptions), JsonConvert.SerializeObject(summaries, JsonOptions), failed ? string.Join(Environment.NewLine, summaries.Where((_, i) => result.Files[i].Status == "ui.text.failed.error")) : string.Empty, !failed, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
 
             result.Message += failed
-                ? "（已写 OperLog、FileLog；失败详情见日志与库表）"
-                : "（已写 OperLog、FileLog）";
+                ? "ui.text.operlogandfileloghavebeenwrittenseetheloe9b07a.error"
+                : "ui.text.operlogandfileloghavebeenwritten.message";
             _ui.Post(() =>
             {
                 _page.ShowScheduled(result);
@@ -152,20 +168,10 @@ public sealed class TaktAccdbDownloadJob
         catch (Exception ex)
         {
             Log.Error(ex, "定时下载上传失败");
-            _operLogService.Write(
-                "download",
-                nameof(TaktAccdbDownloadJob),
-                JsonSerializer.Serialize(TaskLog(), JsonOptions),
-                string.Empty,
-                ex.ToString(),
-                false,
-                (int)watch.ElapsedMilliseconds,
-                _runtime.ConnectionString,
-                _runtime.InitDb,
-                ex);
+            _operLogService.Write("download", nameof(TaktAccdbDownloadJob), JsonConvert.SerializeObject(TaskLog(), JsonOptions), string.Empty, ex.ToString(), false, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb, ex);
             _ui.Post(() =>
             {
-                _page.ShowScheduledSkip(Takt.Models.Security.TaktSecretSanitizer.Mask(ex.Message) + "（已写 OperLog；完整异常见本地日志）");
+                _page.ShowScheduledSkip(Takt.Models.Security.TaktSecretSanitizer.Mask(ex.Message) + "ui.text.operloghasbeenwrittencompleteexceptionscbfec7b.message");
                 if (task.IsOnce)
                     _page.CompleteOnceSchedule();
             });
@@ -180,21 +186,7 @@ public sealed class TaktAccdbDownloadJob
         else
             _scheduler.RescheduleProcess(TaktHangfireScheduler.BusyRetryDelay);
 
-        _operLogService.Write(
-            "download",
-            nameof(TaktAccdbDownloadJob),
-            JsonSerializer.Serialize(new
-            {
-                task = TaskLog(),
-                outcome = "busy-defer",
-                retryMinutes = (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes
-            }, JsonOptions),
-            string.Empty,
-            message,
-            false,
-            elapsedMs,
-            _runtime.ConnectionString,
-            _runtime.InitDb);
-        _ui.Post(() => _page.ShowScheduledSkip(message + "（已写 OperLog）"));
+        _operLogService.Write("download", nameof(TaktAccdbDownloadJob), JsonConvert.SerializeObject(new { task = TaskLog(), outcome = "busy-defer", retryMinutes = (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes }, JsonOptions), string.Empty, message, false, elapsedMs, true, _runtime.InitDb);
+        _ui.Post(() => _page.ShowScheduledSkip(message + "ui.text.operloghasbeenwritten.message"));
     }
 }

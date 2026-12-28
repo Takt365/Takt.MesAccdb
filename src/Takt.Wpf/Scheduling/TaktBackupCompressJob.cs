@@ -1,10 +1,22 @@
+// ========================================
+// 项目名称：节拍·Takt.MesAccdb
+// 命名空间：Takt.Wpf.Scheduling
+// 文件名称：TaktBackupCompressJob.cs
+// 创建时间：2026-12-19
+// 创建人：Takt365(Cursor AI)
+// 功能描述：Hangfire 备份压缩入口。每月 1 日 00:00:00 执行，压缩早于当月的散备份。 与下载任务互斥：遇忙则延后重试，不丢弃本月压缩。
+//
+// 版权信息：Copyright (c) 2026 Takt  All rights reserved.
+// 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+// ========================================
+
 using System.Diagnostics;
-using System.Text.Encodings.Web;
-using System.Text.Json;
+using Newtonsoft.Json;
 using Serilog;
 using Takt.Models.Options;
 using Takt.Models.Security;
-using Takt.Services.Interfaces;
+using Takt.Services.Interfaces.Auth;
+using Takt.Services.Interfaces.Biz;
 using Takt.Wpf.Services;
 using Takt.Wpf.ViewModels;
 
@@ -16,22 +28,22 @@ namespace Takt.Wpf.Scheduling;
 /// </summary>
 public sealed class TaktBackupCompressJob
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerSettings JsonOptions = new()
     {
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        StringEscapeHandling = StringEscapeHandling.Default
     };
 
     private readonly ITaktMesAccdbDownloadService _downloadService;
-    private readonly TaktEcnDownloadViewModel _page;
-    private readonly ITaktOperLogService _operLogService;
+    private readonly TaktAccdbDownloadViewModel _page;
+    private readonly ITaktAccdbOperLogService _operLogService;
     private readonly TaktUiDispatch _ui;
     private readonly TaktRuntimeSettings _runtime;
     private readonly TaktHangfireScheduler _scheduler;
 
     public TaktBackupCompressJob(
         ITaktMesAccdbDownloadService downloadService,
-        TaktEcnDownloadViewModel page,
-        ITaktOperLogService operLogService,
+        TaktAccdbDownloadViewModel page,
+        ITaktAccdbOperLogService operLogService,
         TaktUiDispatch ui,
         TaktRuntimeSettings runtime,
         TaktHangfireScheduler scheduler)
@@ -51,13 +63,16 @@ public sealed class TaktBackupCompressJob
             cron = TaktHangfireScheduler.CompressCron,
             times = TaktHangfireScheduler.CompressDisplayText
         };
+    /// <summary>
+    /// 执行处理。
+    /// </summary>
 
     public void Run()
     {
         if (_downloadService.IsRunning)
         {
-            DeferBusy("已有下载上传在执行，本次定时压缩延后 "
-                + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + " 分钟重试。");
+            DeferBusy("ui.text.downloadanduploadarealreadybeingexecuteda709b7.message"
+                + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + "ui.text.minutestotryagain.fragment");
             return;
         }
 
@@ -77,40 +92,21 @@ public sealed class TaktBackupCompressJob
             var result = _downloadService.CompressScheduled(_page.AppendExecutionLog);
             if (result.Skipped)
             {
-                DeferBusy(result.Message.TrimEnd('。') + "，延后 "
-                    + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + " 分钟重试。",
+                DeferBusy(result.Message.TrimEnd('。') + "ui.text.postpone.fragment"
+                    + (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes + "ui.text.minutestotryagain.fragment",
                     (int)watch.ElapsedMilliseconds);
                 return;
             }
 
-            _operLogService.Write(
-                "compress",
-                nameof(TaktBackupCompressJob),
-                JsonSerializer.Serialize(TaskLog(), JsonOptions),
-                JsonSerializer.Serialize(result.ZipFiles, JsonOptions),
-                string.Empty,
-                true,
-                (int)watch.ElapsedMilliseconds,
-                _runtime.ConnectionString,
-                _runtime.InitDb);
+            _operLogService.Write("compress", nameof(TaktBackupCompressJob), JsonConvert.SerializeObject(TaskLog(), JsonOptions), JsonConvert.SerializeObject(result.ZipFiles, JsonOptions), string.Empty, true, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
 
-            _ui.Post(() => _page.ShowScheduledCompress(result.Message + "（已写 OperLog）"));
+            _ui.Post(() => _page.ShowScheduledCompress(result.Message + "ui.text.operloghasbeenwritten.message"));
         }
         catch (Exception ex)
         {
             Log.Error(ex, "定时备份压缩失败");
-            _operLogService.Write(
-                "compress",
-                nameof(TaktBackupCompressJob),
-                JsonSerializer.Serialize(TaskLog(), JsonOptions),
-                string.Empty,
-                ex.ToString(),
-                false,
-                (int)watch.ElapsedMilliseconds,
-                _runtime.ConnectionString,
-                _runtime.InitDb,
-                ex);
-            _ui.Post(() => _page.ShowScheduledSkip(TaktSecretSanitizer.Mask(ex.Message) + "（已写 OperLog；完整异常见本地日志）"));
+            _operLogService.Write("compress", nameof(TaktBackupCompressJob), JsonConvert.SerializeObject(TaskLog(), JsonOptions), string.Empty, ex.ToString(), false, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb, ex);
+            _ui.Post(() => _page.ShowScheduledSkip(TaktSecretSanitizer.Mask(ex.Message) + "ui.text.operloghasbeenwrittencompleteexceptionscbfec7b.message"));
         }
     }
 
@@ -118,21 +114,7 @@ public sealed class TaktBackupCompressJob
     {
         Log.Warning(message);
         _scheduler.RescheduleCompress(TaktHangfireScheduler.BusyRetryDelay);
-        _operLogService.Write(
-            "compress",
-            nameof(TaktBackupCompressJob),
-            JsonSerializer.Serialize(new
-            {
-                task = TaskLog(),
-                outcome = "busy-defer",
-                retryMinutes = (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes
-            }, JsonOptions),
-            string.Empty,
-            message,
-            false,
-            elapsedMs,
-            _runtime.ConnectionString,
-            _runtime.InitDb);
-        _ui.Post(() => _page.ShowScheduledSkip(message + "（已写 OperLog）"));
+        _operLogService.Write("compress", nameof(TaktBackupCompressJob), JsonConvert.SerializeObject(new { task = TaskLog(), outcome = "busy-defer", retryMinutes = (int)TaktHangfireScheduler.BusyRetryDelay.TotalMinutes }, JsonOptions), string.Empty, message, false, elapsedMs, true, _runtime.InitDb);
+        _ui.Post(() => _page.ShowScheduledSkip(message + "ui.text.operloghasbeenwritten.message"));
     }
 }

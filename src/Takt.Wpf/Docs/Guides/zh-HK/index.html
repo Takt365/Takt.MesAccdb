@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>生產數據 — 手冊</title>
+  <style>
+    :root { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #34A853; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #81c995; }
+    }
+    :root[data-theme="light"] { color-scheme: light; --fg: #202124; --muted: #5f6368; --bd: #dadce0; --bg: #fff; --accent: #34A853; }
+    :root[data-theme="dark"] { color-scheme: dark; --fg: #e8eaed; --muted: #9aa0a6; --bd: #3c4043; --bg: #202124; --accent: #81c995; }
+    body { font-family: "Segoe UI", "Microsoft JhengHei", "Microsoft YaHei", sans-serif; margin: 0; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    header { padding: 20px 24px; border-bottom: 1px solid var(--bd); }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; color: var(--muted); }
+    nav { padding: 12px 24px; border-bottom: 1px solid var(--bd); display: flex; flex-wrap: wrap; gap: 12px; }
+    nav a { color: var(--accent); text-decoration: none; }
+    main { max-width: 880px; padding: 20px 24px 48px; }
+    h2 { font-size: 1.2rem; margin-top: 1.6em; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid var(--bd); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+    ul { padding-left: 1.25rem; }
+    img.shot { display: block; max-width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--bd); }
+    figure.shot { margin: 16px 0; }
+    figcaption { color: var(--muted); font-size: 0.92em; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>生產數據 — 使用手冊</h1>
+    <p>算節拍 · 調平衡 · 穩產線</p>
+    <p>從 FTP 下載 accdb，寫入 Sap_Data 既有生產表，成功後移到備份目錄。</p>
+  </header>
+  <nav>
+    <a href="#about">關於</a>
+    <a href="#first">首次執行</a>
+    <a href="#ui">介面按鈕</a>
+    <a href="#flow">處理流程</a>
+    <a href="#config">設定檔</a>
+    <a href="#shots">介面截圖</a>
+  </nav>
+  <main>
+    <h2 id="about">關於</h2>
+    <table>
+      <thead><tr><th>項</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td>項目名稱</td><td>Takt.MesAccdb</td></tr>
+        <tr><td>產品名稱</td><td>生產數據</td></tr>
+        <tr><td>開發者</td><td>Takt365</td></tr>
+        <tr><td>版本號</td><td>0.1.0.0</td></tr>
+        <tr><td>許可</td><td>專有軟件。未經授權不得複製、修改、分發或用於其他用途。</td></tr>
+        <tr><td>版權</td><td>Copyright (c) 2025-2026 節拍科技有限公司。保留所有權利。</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="first">首次執行</h2>
+    <ol>
+      <li>啟動後登錄（目前網域使用者）。</li>
+      <li>若尚未選擇過目錄，選擇<strong>數據根目錄</strong>（起點：文件目錄）。例如 <code>C:\takt</code> → 使用／建立 <code>DownFile</code>、<code>BackFile</code>，寫入 <code>MesAccdbDirs.xml</code>；下次自動沿用。</li>
+      <li>本機需安裝與程式位元數相符的 ACE。不相符時介面會提示，操作按鈕不可用。</li>
+    </ol>
+
+    <h2 id="ui">介面按鈕</h2>
+    <table>
+      <thead><tr><th>按鈕</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>排程</td><td>設定一次／每天／每週／每月，寫入 MesAccdbTask.xml 並啟停</td></tr>
+        <tr><td>手工執行</td><td>立即按序下載並落庫</td></tr>
+        <tr><td>手工壓縮</td><td>自選年月 → yyyyMM_manual.zip</td></tr>
+        <tr><td>測試 FTP</td><td>只測連線與列目錄</td></tr>
+        <tr><td>切換目錄</td><td>重選數據根並儲存</td></tr>
+        <tr><td>查看手冊</td><td>開啟本使用手冊</td></tr>
+      </tbody>
+    </table>
+    <p>排程開啟後：手工執行、手工壓縮、測試 FTP、切換目錄不可用。</p>
+
+    <h2 id="flow">處理流程</h2>
+    <ol>
+      <li>列出 FTP 遠端目錄（預設 DTA_ec）；空則結束。</li>
+      <li>按序：item → ec → ec_sub → order → serial → st → model（均為 .accdb）。</li>
+      <li>鍵存在則更新，否則新增。</li>
+      <li>成功：刪 FTP 來源 → 移到備份（yyyyMMdd_原檔名）；失敗留在下載目錄，不刪遠端。</li>
+      <li>壓縮：排程每月 1 日 00:00 → yyyyMM_task.zip；手工 → yyyyMM_manual.zip。</li>
+    </ol>
+    <table>
+      <thead><tr><th>檔案</th><th>表</th></tr></thead>
+      <tbody>
+        <tr><td>item.accdb</td><td>PP_SapMaterial</td></tr>
+        <tr><td>ec.accdb</td><td>PP_SapEcn</td></tr>
+        <tr><td>ec_sub.accdb</td><td>PP_SapEcnSub</td></tr>
+        <tr><td>order.accdb</td><td>PP_SapOrders</td></tr>
+        <tr><td>serial.accdb</td><td>PP_SapOrderSerial</td></tr>
+        <tr><td>st.accdb</td><td>PP_SapManhour</td></tr>
+        <tr><td>model.accdb</td><td>PP_SapModelDest</td></tr>
+      </tbody>
+    </table>
+    <p>郵件品牌：[DTA IT部 - DB生產數據]</p>
+
+    <h2 id="config">設定檔</h2>
+    <table>
+      <thead><tr><th>檔案</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>appsettings.json</code></td><td>Sap_Data 連線字串、InitDb、檔案清單</td></tr>
+        <tr><td><code>MesAccdbFtpSetting.xml</code></td><td>FTP（密文密碼）</td></tr>
+        <tr><td><code>MesAccdbMail.xml</code></td><td>SMTP；完成／壓縮；設變提醒</td></tr>
+        <tr><td><code>MesAccdbTask.xml</code></td><td>介面儲存的排程</td></tr>
+        <tr><td><code>MesAccdbDirs.xml</code></td><td>數據根目錄（執行期）</td></tr>
+      </tbody>
+    </table>
+    <h2 id="shots">介面截圖</h2>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/login.png" alt="登入視窗" />
+      <figcaption>登入視窗</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/main.png" alt="主介面" />
+      <figcaption>主介面</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/ftp.png" alt="FTP 伺服器" />
+      <figcaption>FTP 伺服器</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/dirs.png" alt="目錄" />
+      <figcaption>目錄</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/system.png" alt="系統資訊" />
+      <figcaption>系統資訊</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/schedule.png" alt="定時任務" />
+      <figcaption>定時任務</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/perm.png" alt="身份認證" />
+      <figcaption>身份認證</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/language.png" alt="本地化" />
+      <figcaption>本地化</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/help.png" alt="查看手冊" />
+      <figcaption>查看手冊</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/license.png" alt="許可證" />
+      <figcaption>許可證</figcaption>
+    </figure>
+    <figure class="shot">
+      <img class="shot" src="../../Images/zh-HK/about.png" alt="關於" />
+      <figcaption>關於</figcaption>
+    </figure>
+  </main>
+</body>
+</html>
