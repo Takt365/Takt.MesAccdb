@@ -107,9 +107,9 @@ public sealed class TaktAccdbUserService : ITaktAccdbUserService
         => Task.Run(() =>
         {
             TaktDtoValidator.EnsureValid(dto);
-            _perm.CreateUser(dto.UserName, dto.DisplayName, dto.UserType, dto.Avatar, dto.IsEnabled);
-            StoreBaseFields(x => string.Equals(x.UserName, (dto.UserName ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
-            return FindByUserName(dto.UserName);
+            _perm.CreateUser(dto.UserCode, dto.UserName, dto.NickName, dto.Email, dto.UserType, dto.Avatar, dto.IsEnabled);
+            StoreBaseFields(x => string.Equals(x.UserCode, (dto.UserCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
+            return FindByUserCode(dto.UserCode);
         });
 
     /// <summary>
@@ -125,7 +125,7 @@ public sealed class TaktAccdbUserService : ITaktAccdbUserService
         => Task.Run(() =>
         {
             TaktDtoValidator.EnsureValid(dto);
-            _perm.SaveUser(dto.Id, dto.DisplayName, dto.UserType, dto.Avatar, dto.IsEnabled);
+            _perm.SaveUser(dto.Id, dto.UserName, dto.NickName, dto.Email, dto.UserType, dto.Avatar, dto.IsEnabled);
             StoreBaseFields(x => x.Id == dto.Id, dto.ExtField, dto.Remark);
             return (_accdbUserRepository.GetByIdAsync(dto.Id).GetAwaiter().GetResult())?.Adapt<TaktAccdbUserDto>() ?? throw new InvalidOperationException("ui.text.userdoesnotexist.message");
         });
@@ -170,12 +170,12 @@ public sealed class TaktAccdbUserService : ITaktAccdbUserService
         => Task.Run(() => TaktExcelHelper.ImportFile<TaktAccdbUserImportDto>(fileStream, sheetName, TaktDtoValidator.EnsureValid,
             row =>
             {
-                var existing = _accdbUserRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult().FirstOrDefault(x => string.Equals(x.UserName, row.UserName?.Trim(), StringComparison.OrdinalIgnoreCase));
+                var existing = _accdbUserRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult().FirstOrDefault(x => string.Equals(x.UserCode, row.UserCode?.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (existing is null)
-                    _perm.CreateUser(row.UserName, row.DisplayName, row.UserType, row.Avatar, row.IsEnabled);
+                    _perm.CreateUser(row.UserCode, row.UserName, row.NickName, row.Email, row.UserType, row.Avatar, row.IsEnabled);
                 else
-                    _perm.SaveUser(existing.Id, row.DisplayName, row.UserType, row.Avatar, row.IsEnabled);
-                StoreBaseFields(x => string.Equals(x.UserName, (row.UserName ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), row.ExtField, row.Remark);
+                    _perm.SaveUser(existing.Id, row.UserName, row.NickName, row.Email, row.UserType, row.Avatar, row.IsEnabled);
+                StoreBaseFields(x => string.Equals(x.UserCode, (row.UserCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), row.ExtField, row.Remark);
             }));
 
     /// <summary>
@@ -209,10 +209,10 @@ public sealed class TaktAccdbUserService : ITaktAccdbUserService
     /// <returns>
     /// 用户传输对象。
     /// </returns>
-    private TaktAccdbUserDto FindByUserName(string userName)
+    private TaktAccdbUserDto FindByUserCode(string userName)
     {
         var name = (userName ?? string.Empty).Trim();
-        var entity = _accdbUserRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult().FirstOrDefault(x => string.Equals(x.UserName, name, StringComparison.OrdinalIgnoreCase))
+        var entity = _accdbUserRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult().FirstOrDefault(x => string.Equals(x.UserCode, name, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException("ui.text.userdoesnotexist2.message" + name);
         return entity.Adapt<TaktAccdbUserDto>();
     }
@@ -266,8 +266,10 @@ public sealed class TaktAccdbUserService : ITaktAccdbUserService
         if (keyword.Length > 0)
         {
             exp = exp.And(x =>
+                (x.UserCode != null && x.UserCode.Contains(keyword)) ||
                 (x.UserName != null && x.UserName.Contains(keyword)) ||
-                (x.DisplayName != null && x.DisplayName.Contains(keyword)) ||
+                (x.NickName != null && x.NickName.Contains(keyword)) ||
+                (x.Email != null && x.Email.Contains(keyword)) ||
                 (x.UserType != null && x.UserType.Contains(keyword)) ||
                 (x.Avatar != null && x.Avatar.Contains(keyword)) ||
                 (x.CreatedBy != null && x.CreatedBy.Contains(keyword)) ||
@@ -275,11 +277,17 @@ public sealed class TaktAccdbUserService : ITaktAccdbUserService
                 (x.DeletedBy != null && x.DeletedBy.Contains(keyword)));
         }
 
+        if (!string.IsNullOrWhiteSpace(queryDto.UserCode))
+            exp = exp.And(x => x.UserCode != null && x.UserCode.Contains(queryDto.UserCode.Trim()));
+
         if (!string.IsNullOrWhiteSpace(queryDto.UserName))
             exp = exp.And(x => x.UserName != null && x.UserName.Contains(queryDto.UserName.Trim()));
 
-        if (!string.IsNullOrWhiteSpace(queryDto.DisplayName))
-            exp = exp.And(x => x.DisplayName != null && x.DisplayName.Contains(queryDto.DisplayName.Trim()));
+        if (!string.IsNullOrWhiteSpace(queryDto.NickName))
+            exp = exp.And(x => x.NickName != null && x.NickName.Contains(queryDto.NickName.Trim()));
+
+        if (!string.IsNullOrWhiteSpace(queryDto.Email))
+            exp = exp.And(x => x.Email != null && x.Email.Contains(queryDto.Email.Trim()));
 
         if (!string.IsNullOrWhiteSpace(queryDto.UserType))
             exp = exp.And(x => x.UserType != null && x.UserType.Contains(queryDto.UserType.Trim()));

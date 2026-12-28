@@ -23,24 +23,18 @@ namespace Takt.Models.Entities.Auth;
 /// </summary>
 /// <remarks>
 /// 表名：Takt_Wpf_MesAccdb_UserRole。
-/// UserName 与 RoleCode 联合唯一。
+/// UserCode 与 RoleCode 联合唯一。
 /// IsDeleted：0=未删除，1=已删除。
 /// </remarks>
 [SugarTable("Takt_Wpf_MesAccdb_UserRole", "角色用户表")]
-[SugarIndex("IX_Takt_Wpf_MesAccdb_UserRole_User_Role", nameof(UserName), OrderByType.Asc, nameof(RoleCode), OrderByType.Asc, true)]
+[SugarIndex("IX_Takt_Wpf_MesAccdb_UserRole_User_Role", nameof(UserCode), OrderByType.Asc, nameof(RoleCode), OrderByType.Asc, true)]
 public class TaktAccdbUserRole : TaktAuditEntityBase
 {
     /// <summary>
-    /// 主键 Id。
-    /// </summary>
-    [SugarColumn(ColumnName = "Id", ColumnDescription = "主键 Id", ColumnDataType = "bigint", IsPrimaryKey = true, IsIdentity = true)]
-    public long Id { get; set; } = 0;
-
-    /// <summary>
     /// 用户编码。
     /// </summary>
-    [SugarColumn(ColumnName = "UserName", ColumnDescription = "用户编码", Length = 100, ColumnDataType = "nvarchar", IsNullable = false)]
-    public string UserName { get; set; } = string.Empty;
+    [SugarColumn(ColumnName = "UserCode", ColumnDescription = "用户编码", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
+    public string UserCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 角色编码。

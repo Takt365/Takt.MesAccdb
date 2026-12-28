@@ -58,10 +58,10 @@ $pageMenus = @(
     @{ Id = "nviLanguage"; File = "language.png" }
 )
 $helpNames = @{
-    "zh-CN" = @{ Help = "帮助"; Docs = "查看手册"; License = "查看许可"; About = "关于"; Close = "关闭"; Terms = "服务条款" }
-    "en-US" = @{ Help = "Help"; Docs = "View guide"; License = "License"; About = "About"; Close = "Close"; Terms = "Terms of Service" }
-    "ja-JP" = @{ Help = "ヘルプ"; Docs = "マニュアルを表示"; License = "ライセンス"; About = "About"; Close = "閉じる"; Terms = "利用規約" }
-    "zh-HK" = @{ Help = "幫助"; Docs = "查看手冊"; License = "許可證"; About = "關於"; Close = "關閉"; Terms = "服務條款" }
+    "zh-CN" = @{ Help = "帮助"; Docs = "文档"; License = "许可"; About = "关于"; Close = "关闭"; Terms = "服务条款" }
+    "en-US" = @{ Help = "Help"; Docs = "Docs"; License = "License"; About = "About"; Close = "Close"; Terms = "Terms of Service" }
+    "ja-JP" = @{ Help = "ヘルプ"; Docs = "ドキュメント"; License = "ライセンス"; About = "概要"; Close = "閉じる"; Terms = "利用規約" }
+    "zh-HK" = @{ Help = "幫助"; Docs = "文件"; License = "許可"; About = "關於"; Close = "關閉"; Terms = "服務條款" }
 }
 
 New-Item -ItemType Directory -Force -Path $images | Out-Null

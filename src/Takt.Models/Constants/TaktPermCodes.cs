@@ -237,7 +237,7 @@ public static class TaktPermCodes
     public const string MenuHelp = "dir:mesaccdb:help:list";
 
     /// <summary>
-    /// 菜单-查看文档。
+    /// 菜单-文档。
     /// </summary>
     public const string MenuHelpDoc = "menu:mesaccdb:helpdoc:list";
 

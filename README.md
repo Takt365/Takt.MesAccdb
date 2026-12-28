@@ -93,7 +93,7 @@ Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布 · 需匹配位数的
 3. 键存在则更新，否则新增。
 4. 成功：删 FTP 源 → 移到备份（`yyyyMMdd_原文件名`，重名 `_1`…）；失败留在下载目录，不删远程。
 5. 压缩：定时每月 1 日 `00:00` → `yyyyMM_task.zip`；手工 → `yyyyMM_manual.zip`。
-6. 写 `Takt_Wpf_MesAccdb_FileLog`；邮件品牌 `[DTA IT部 - DB生产数据]`。
+6. 写 `Takt_Wpf_MesAccdb_FileLog`；邮件主题 `[DB生产数据-xxx]`，xxx 为具体文件，例如 `[DB生产数据-item]`。
 
 | 文件 | 表 | 要点 |
 |------|-----|------|
@@ -168,7 +168,7 @@ src/
 
 左侧栏底部「帮助」手风琴展开后：
 
-- **查看手册**：应用内手册窗，加载 `Docs\Guides\{语言}\index.html`
+- **文档**：应用内手册窗，加载 `Docs\Guides\{语言}\index.html`
 - **许可**：专有许可与版权说明
 - **关于**：产品名、版本、开发者；内含「服务条款」「许可状态」
 
@@ -211,11 +211,11 @@ src/
 </p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/help.png" alt="查看手册" width="860" />
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/help.png" alt="文档" width="860" />
 </p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/license.png" alt="查看许可" width="860" />
+  <img src="src/Takt.Wpf/Docs/Images/zh-CN/license.png" alt="许可" width="860" />
 </p>
 
 <p align="center">
@@ -233,8 +233,8 @@ src/
 | `src/Takt.Wpf/Docs/Images/{语言}/schedule.png` | 定时任务 |
 | `src/Takt.Wpf/Docs/Images/{语言}/perm.png` | 身份认证 |
 | `src/Takt.Wpf/Docs/Images/{语言}/language.png` | 本地化 |
-| `src/Takt.Wpf/Docs/Images/{语言}/help.png` | 查看手册 |
-| `src/Takt.Wpf/Docs/Images/{语言}/license.png` | 查看许可 |
+| `src/Takt.Wpf/Docs/Images/{语言}/help.png` | 文档 |
+| `src/Takt.Wpf/Docs/Images/{语言}/license.png` | 许可 |
 | `src/Takt.Wpf/Docs/Images/{语言}/about.png` | 关于 |
 
 语言目录：`zh-CN`、`en-US`、`ja-JP`、`zh-HK`。

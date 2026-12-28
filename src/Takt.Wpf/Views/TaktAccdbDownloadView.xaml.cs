@@ -12,6 +12,7 @@
 
 using System.Collections.Specialized;
 using System.ComponentModel;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -101,7 +102,37 @@ public sealed partial class TaktAccdbDownloadView : UserControl
             return;
         if (!CanScrollExecutionLog())
             return;
-        ucExecutionLogTable.Grid.ScrollIntoView(ViewModel.ExecutionLogs.PageItems[^1], null);
+
+        var item = ViewModel.ExecutionLogs.PageItems[^1];
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ScrollExecutionLogIntoView(item));
+    }
+
+    /// <summary>
+    /// 把指定执行日志行滚进可见区域。
+    /// </summary>
+    /// <param name="item">
+    /// 当前页最后一行日志。
+    /// </param>
+    /// <remarks>
+    /// 集合刚 Reset 或刚追加时立刻 ScrollIntoView，DataGrid 行模板会抛出 Invalid row index。
+    /// 延后到布局完成后再滚动，滚动失败只记调试日志，不影响手工执行。
+    /// </remarks>
+    private void ScrollExecutionLogIntoView(string item)
+    {
+        try
+        {
+            if (!CanScrollExecutionLog())
+                return;
+            if (ViewModel.ExecutionLogs.PageItems.Count == 0)
+                return;
+            if (!ViewModel.ExecutionLogs.PageItems.Contains(item))
+                return;
+            ucExecutionLogTable.Grid.ScrollIntoView(item, null);
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Debug(ex, "执行日志滚动到末行失败");
+        }
     }
 
     /// <summary>

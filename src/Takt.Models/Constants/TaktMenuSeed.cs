@@ -137,8 +137,8 @@ public static class TaktMenuSeed
         Row("BTN_MESACCDB_LOG_RUN_RELOAD", "运行日志刷新", TaktMenuTypes.Button, "MENU_MESACCDB_LOG_RUN", 3, TaktPermCodes.ActionLogRunReload, 124, "entity.btn.mesaccdb_log_run_reload", null, 1),
         Row("BTN_MESACCDB_LOG_RUN_EXPORT", "运行日志导出", TaktMenuTypes.Button, "MENU_MESACCDB_LOG_RUN", 3, TaktPermCodes.ActionLogRunExport, 125, "entity.btn.mesaccdb_log_run_export", null, 1),
         Row(TaktPermCodes.MenuCodeHelp, "系统帮助", TaktMenuTypes.Directory, null, 1, TaktPermCodes.MenuHelp, 130, "entity.dir.mesaccdb_help", "Help", 0),
-        Row("MENU_MESACCDB_HELP_DOC", "查看文档", TaktMenuTypes.Menu, TaktPermCodes.MenuCodeHelp, 2, TaktPermCodes.MenuHelpDoc, 131, "entity.menu.mesaccdb_help_doc", "HelpView", 0),
-        Row("MENU_MESACCDB_HELP_LICENSE", "查看许可", TaktMenuTypes.Menu, TaktPermCodes.MenuCodeHelp, 2, TaktPermCodes.MenuHelpLicense, 132, "entity.menu.mesaccdb_help_license", "HelpLicense", 0),
+        Row("MENU_MESACCDB_HELP_DOC", "文档", TaktMenuTypes.Menu, TaktPermCodes.MenuCodeHelp, 2, TaktPermCodes.MenuHelpDoc, 131, "entity.menu.mesaccdb_help_doc", "HelpView", 0),
+        Row("MENU_MESACCDB_HELP_LICENSE", "许可", TaktMenuTypes.Menu, TaktPermCodes.MenuCodeHelp, 2, TaktPermCodes.MenuHelpLicense, 132, "entity.menu.mesaccdb_help_license", "HelpLicense", 0),
         Row("MENU_MESACCDB_HELP_ABOUT", "关于生产数据", TaktMenuTypes.Menu, TaktPermCodes.MenuCodeHelp, 2, TaktPermCodes.MenuHelpAbout, 133, "entity.menu.mesaccdb_help_about", "HelpAbout", 0),
         Row("MENU_MESACCDB_SYSTEM", "系统信息", TaktMenuTypes.Menu, TaktPermCodes.MenuCodeHelp, 2, TaktPermCodes.MenuSystem, 134, "entity.menu.mesaccdb_system", "System", 0),
         Row("BTN_MESACCDB_SYSTEM_RELOAD", "系统信息刷新", TaktMenuTypes.Button, "MENU_MESACCDB_SYSTEM", 3, TaktPermCodes.ActionSystemReload, 135, "entity.btn.mesaccdb_system_reload", null, 1)

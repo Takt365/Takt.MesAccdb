@@ -48,6 +48,8 @@ public sealed partial class TaktMainWindow : Window
 
     private OverlappedPresenterState? _lastPresenterState;
     private bool _isCentering;
+    private readonly TaktTrayIconService _tray;
+    private bool _hidingToTray;
 
     /// <summary>
     /// 主窗体已关闭。
@@ -161,6 +163,7 @@ public sealed partial class TaktMainWindow : Window
             _lastPresenterState = startup.State;
 
         AppWindow.Changed += OnAppWindowChanged;
+        _tray = new TaktTrayIconService(this, "Assets/takt-accdb.ico");
 
         ucSettings.Attach(ViewModel.Download, _rbac);
         ucHelp.Attach(_rbac);
@@ -178,6 +181,7 @@ public sealed partial class TaktMainWindow : Window
         {
             _windowClosed = true;
             AppWindow.Changed -= OnAppWindowChanged;
+            _tray.Dispose();
             ucSettings.SetActive(false);
             ucHelp.SetActive(false);
             EnsureExitLogged(_exitMethod);
@@ -679,6 +683,15 @@ public sealed partial class TaktMainWindow : Window
             return;
 
         var state = presenter.State;
+        if (!_hidingToTray
+            && !_tray.IsHiddenToTray
+            && !TaktDocsScreenshotMode.Enabled
+            && state == OverlappedPresenterState.Minimized)
+        {
+            HideMainWindowToTray();
+            return;
+        }
+
         var leftMaximized = _lastPresenterState == OverlappedPresenterState.Maximized
                             && state == OverlappedPresenterState.Restored;
         _lastPresenterState = state;
@@ -732,11 +745,28 @@ public sealed partial class TaktMainWindow : Window
         ApplyUserNavToolTip();
         Title = TaktLocalizer.T(TaktBrand.ProductName);
         tbAppTitle.Text = TaktLocalizer.T(TaktBrand.ProductName);
+        _tray.RefreshTip();
         DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
             if (!_windowClosed)
                 RefreshHomeTiles();
         });
+    }
+
+    /// <summary>
+    /// 最小化后隐藏主窗口并放入通知区域。
+    /// </summary>
+    private void HideMainWindowToTray()
+    {
+        _hidingToTray = true;
+        try
+        {
+            _tray.HideToTray(_lastPresenterState == OverlappedPresenterState.Maximized);
+        }
+        finally
+        {
+            _hidingToTray = false;
+        }
     }
 
     /// <summary>

@@ -19,7 +19,7 @@ namespace Takt.Models.Dtos.Auth;
 /// </summary>
 /// <remarks>
 /// 对应实体 TaktAccdbUser，表 Takt_Wpf_MesAccdb_User。
-/// UserName 唯一。
+/// UserCode 唯一。
 /// 种子用户：admin、100313、100315、guest。
 /// UserType 字典编码：super=超级用户，guest=来宾用户，enduser=终端用户。
 /// 角色编码仍只保存在角色用户表，本表不保存 RoleCode。
@@ -42,12 +42,25 @@ public sealed class TaktAccdbUserDto
     /// <remarks>
     /// 登录使用该字段，不是 Windows 系统用户。权限按角色用户与角色菜单计算。
     /// </remarks>
+    public string UserCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用户名称。
+    /// </summary>
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 显示名称。
+    /// 昵称。
     /// </summary>
-    public string DisplayName { get; set; } = string.Empty;
+    public string NickName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件地址。
+    /// </summary>
+    /// <remarks>
+    /// 用于接收通知，例如扫描错误时的解锁密码。非空。
+    /// </remarks>
+    public string Email { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户类型。
@@ -173,12 +186,25 @@ public sealed class TaktAccdbUserQueryDto : TaktPagedQuery
     /// <remarks>
     /// 登录使用该字段，不是 Windows 系统用户。权限按角色用户与角色菜单计算。
     /// </remarks>
+    public string UserCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用户名称。
+    /// </summary>
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 显示名称。
+    /// 昵称。
     /// </summary>
-    public string DisplayName { get; set; } = string.Empty;
+    public string NickName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件地址。
+    /// </summary>
+    /// <remarks>
+    /// 空值表示不过滤。
+    /// </remarks>
+    public string Email { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户类型。
@@ -331,12 +357,25 @@ public class TaktAccdbUserCreateDto
     /// <remarks>
     /// 登录使用该字段，不是 Windows 系统用户。权限按角色用户与角色菜单计算。
     /// </remarks>
+    public string UserCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用户名称。
+    /// </summary>
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 显示名称。
+    /// 昵称。
     /// </summary>
-    public string DisplayName { get; set; } = string.Empty;
+    public string NickName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件地址。
+    /// </summary>
+    /// <remarks>
+    /// 用于接收通知，例如扫描错误时的解锁密码。非空。
+    /// </remarks>
+    public string Email { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户类型。
@@ -439,12 +478,25 @@ public sealed class TaktAccdbUserImportDto
     /// <remarks>
     /// 登录使用该字段，不是 Windows 系统用户。权限按角色用户与角色菜单计算。
     /// </remarks>
+    public string UserCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用户名称。
+    /// </summary>
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 显示名称。
+    /// 昵称。
     /// </summary>
-    public string DisplayName { get; set; } = string.Empty;
+    public string NickName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件地址。
+    /// </summary>
+    /// <remarks>
+    /// 用于接收通知，例如扫描错误时的解锁密码。非空。
+    /// </remarks>
+    public string Email { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户类型。
@@ -539,12 +591,25 @@ public sealed class TaktAccdbUserExportDto
     /// <remarks>
     /// 登录使用该字段，不是 Windows 系统用户。权限按角色用户与角色菜单计算。
     /// </remarks>
+    public string UserCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 用户名称。
+    /// </summary>
     public string UserName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 显示名称。
+    /// 昵称。
     /// </summary>
-    public string DisplayName { get; set; } = string.Empty;
+    public string NickName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件地址。
+    /// </summary>
+    /// <remarks>
+    /// 用于接收通知，例如扫描错误时的解锁密码。非空。
+    /// </remarks>
+    public string Email { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户类型。

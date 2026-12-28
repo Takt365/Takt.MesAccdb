@@ -11,7 +11,7 @@
 <Root>
   <Smtp Server="mail.teac.com.cn" Port="465" Encryption="SslOnConnect" TimeoutSeconds="30" />
   <Upload>
-    <Sender Address="itsup@teac.com.cn" Name="DTA IT部 - 数据库生产数据"
+    <Sender Address="itsup@teac.com.cn" Name="DTA IT部 - DB生产数据"
             UserName="itsup@teac.com.cn" PasswordEncrypted="" />
     <Recipients>
       <To>
@@ -20,7 +20,7 @@
       <Cc />
       <Bcc />
     </Recipients>
-    <Subject>[DTA IT部 - 数据库生产数据] yyyy-MM-dd 上传报告</Subject>
+    <Subject>[DB生产数据-xxx] yyyy-MM-dd 上传报告</Subject>
   </Upload>
   <ecn>
     <Sender Address="engdoc@teac.com.cn" Name="DTA 技术部 文管中心"
@@ -38,6 +38,6 @@
       </Cc>
       <Bcc />
     </Recipients>
-    <Subject>[设变数据库系统] yyyy-MM-dd 您有新的设变请及时处理</Subject>
+    <Subject>[设变DB系统] yyyy-MM-dd 您有新的设变请及时处理</Subject>
   </ecn>
 </Root>

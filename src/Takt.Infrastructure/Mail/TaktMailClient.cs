@@ -31,7 +31,21 @@ namespace Takt.Infrastructure.Mail;
 /// </summary>
 public sealed class TaktMailClient : ITaktMailClient
 {
-    private const string UploadMailBrand = "DTA IT部 - 数据库生产数据";
+    /// <summary>
+    /// 上传通知邮件页脚中的发件品牌。
+    /// </summary>
+    /// <remarks>
+    /// 固定文案：DTA IT部 - DB生产数据。
+    /// </remarks>
+    private const string UploadMailBrand = "DTA IT部 - DB生产数据";
+
+    /// <summary>
+    /// 上传通知邮件主题前缀。
+    /// </summary>
+    /// <remarks>
+    /// 固定文案：DB生产数据。上传报告主题格式为 [DB生产数据-文件名] 日期 上传报告，例如 [DB生产数据-item]。
+    /// </remarks>
+    private const string UploadMailSubjectBrand = "DB生产数据";
 
     /// <summary>
     /// 每个文件上传成功后的完成报告。未配置时不发送。失败不抛出。
@@ -45,7 +59,6 @@ public sealed class TaktMailClient : ITaktMailClient
             return string.Empty;
         }
 
-        var reportName = ReportName(fileName);
         var sentAt = DateTime.Now;
         var elapsedText = FormatElapsed(elapsed);
         var countText = rowCount.ToString("N0", CultureInfo.InvariantCulture);
@@ -64,14 +77,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
-            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
-            + " "
-            + reportName
-            + "（ "
-            + Path.GetFileName(fileName)
-            + "）上传报告,"
-            + elapsedText;
+        message.Subject = FormatUploadReportSubject(fileName, sentAt);
         message.Body = CreateTextBody(body, Encoding.UTF8);
         return Send(endpoint, message, "处理完成通知");
     }
@@ -105,7 +111,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
+        message.Subject = "[" + UploadMailSubjectBrand + "] "
             + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " FTP 连接失败,"
             + elapsedText;
@@ -144,7 +150,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
+        message.Subject = "[" + UploadMailSubjectBrand + "] "
             + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " 备份压缩成功（"
             + trigger
@@ -185,7 +191,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
+        message.Subject = "[" + UploadMailSubjectBrand + "] "
             + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " 备份压缩失败（"
             + trigger
@@ -226,7 +232,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
+        message.Subject = "[" + UploadMailSubjectBrand + "] "
             + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " "
             + reportName
@@ -262,7 +268,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
+        message.Subject = "[" + UploadMailSubjectBrand + "] "
             + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " 目录为空通知";
         message.Body = CreateTextBody(body, Encoding.UTF8);
@@ -299,7 +305,7 @@ public sealed class TaktMailClient : ITaktMailClient
         message.From.Add(CreateMailbox(endpoint.FromAddress, endpoint.FromName));
         foreach (var to in endpoint.ToRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.To.Add(CreateMailbox(to.Address, to.Name));
-        message.Subject = "[" + UploadMailBrand + "] "
+        message.Subject = "[" + UploadMailSubjectBrand + "] "
             + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
             + " "
             + reportName
@@ -339,6 +345,32 @@ public sealed class TaktMailClient : ITaktMailClient
             + "分"
             + elapsed.Seconds.ToString(CultureInfo.InvariantCulture)
             + "秒";
+    }
+
+    /// <summary>
+    /// 生成上传报告主题。
+    /// </summary>
+    /// <param name="fileName">
+    /// 具体文件名，例如 item.accdb。
+    /// </param>
+    /// <param name="sentAt">
+    /// 发送时间。
+    /// </param>
+    /// <returns>
+    /// 形如 [DB生产数据-item] yyyy-MM-dd 上传报告 的主题。
+    /// </returns>
+    /// <remarks>
+    /// xxx 取文件名去掉扩展名；item.accdb 对应 item。
+    /// </remarks>
+    private static string FormatUploadReportSubject(string fileName, DateTime sentAt)
+    {
+        var fileKey = Path.GetFileNameWithoutExtension(Path.GetFileName(fileName ?? string.Empty));
+        var brand = TaktStringHelper.IsNullOrWhiteSpace(fileKey)
+            ? UploadMailSubjectBrand
+            : UploadMailSubjectBrand + "-" + fileKey;
+        return "[" + brand + "] "
+            + TaktDateHelper.FormatDate(sentAt, CultureInfo.InvariantCulture)
+            + " 上传报告";
     }
 
     private static string ReportName(string fileName)
@@ -392,7 +424,7 @@ public sealed class TaktMailClient : ITaktMailClient
             + "\r\n"
             + "よろしくお願いいたします。\r\n"
             + "\r\n"
-            + "「设变数据库系统\r\n"
+            + "「设变DB系统\r\n"
             + TaktDateHelper.FormatDateTime(sentAt, CultureInfo.InvariantCulture)
             + "」\r\n"
             + "此邮件由系统自动发送，请勿直接回复。\r\n";
@@ -403,7 +435,7 @@ public sealed class TaktMailClient : ITaktMailClient
             message.To.Add(CreateMailbox(to.Address, to.Name));
         foreach (var cc in endpoint.CcRecipients.Where(x => !string.IsNullOrWhiteSpace(x.Address)))
             message.Cc.Add(CreateMailbox(cc.Address, cc.Name));
-        message.Subject = "[设变数据库系统] "
+        message.Subject = "[设变DB系统] "
             + TaktDateHelper.FormatDate(DateTime.Now, CultureInfo.InvariantCulture)
             + " 您有新的设变请及时处理";
         message.Body = CreateTextBody(body, Encoding.UTF8);

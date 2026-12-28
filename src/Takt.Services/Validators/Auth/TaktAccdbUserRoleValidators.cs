@@ -32,7 +32,7 @@ public sealed class TaktAccdbUserRoleCreateValidator : AbstractValidator<TaktAcc
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
-        RuleFor(x => x.UserName)
+        RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.text434ba880.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
@@ -63,7 +63,7 @@ public sealed class TaktAccdbUserRoleUpdateValidator : AbstractValidator<TaktAcc
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
-        RuleFor(x => x.UserName)
+        RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.text434ba880.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
@@ -96,7 +96,7 @@ public sealed class TaktAccdbUserRoleImportValidator : AbstractValidator<TaktAcc
         RuleFor(x => x.Remark)
             .MaximumLength(500).WithMessage("ui.text.n5003.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.text6a66a379.invalid");
-        RuleFor(x => x.UserName)
+        RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.text434ba880.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
