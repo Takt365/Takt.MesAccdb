@@ -30,7 +30,7 @@ public sealed class TaktPpSapMaterialCreateValidator : AbstractValidator<TaktPpS
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_ZCA1D_Z002)
-            .NotEmpty().WithMessage("ui.text.textac812b1.required")
+            .NotEmpty().WithMessage("ui.text.materialcodecannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcodecontainsspecialcharacter.invalid");
         RuleFor(x => x.D_SAP_ZCA1D_Z003)
@@ -119,7 +119,7 @@ public sealed class TaktPpSapMaterialCreateValidator : AbstractValidator<TaktPpS
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }
 
@@ -137,7 +137,7 @@ public sealed class TaktPpSapMaterialUpdateValidator : AbstractValidator<TaktPpS
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_ZCA1D_Z002)
-            .NotEmpty().WithMessage("ui.text.textac812b1.required")
+            .NotEmpty().WithMessage("ui.text.materialcodecannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcodecontainsspecialcharacter.invalid");
         RuleFor(x => x.D_SAP_ZCA1D_Z003)
@@ -226,7 +226,7 @@ public sealed class TaktPpSapMaterialUpdateValidator : AbstractValidator<TaktPpS
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
         RuleFor(x => x.Guid)
             .NotEmpty().WithMessage("ui.text.guid.message");
     }
@@ -246,7 +246,7 @@ public sealed class TaktPpSapMaterialImportValidator : AbstractValidator<TaktPpS
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_ZCA1D_Z002)
-            .NotEmpty().WithMessage("ui.text.textac812b1.required")
+            .NotEmpty().WithMessage("ui.text.materialcodecannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n206.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcodecontainsspecialcharacter.invalid");
         RuleFor(x => x.D_SAP_ZCA1D_Z003)
@@ -335,6 +335,6 @@ public sealed class TaktPpSapMaterialImportValidator : AbstractValidator<TaktPpS
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }

@@ -1,4 +1,4 @@
-# 云端自包含发布：产出 Takt.Wpf.exe（.NET 8/9/10 × win-x86 / win-x64 / win-arm64）
+# 云端自包含发布：产出 Takt.Accdb.exe（.NET 8/9/10 × win-x86 / win-x64 / win-arm64）
 # 对齐本仓库 publish.bat：--self-contained + WindowsAppSDKSelfContained + Unpackaged
 name: Publish
 
@@ -9,7 +9,7 @@ on:
       - master
   workflow_dispatch:
 
-permissions:
+Perms:
   contents: read
 
 concurrency:
@@ -18,7 +18,7 @@ concurrency:
 
 env:
   CONFIG: Release
-  PROJECT: src/Takt.Wpf/Takt.Wpf.csproj
+  PROJECT: src/Takt.Accdb/Takt.Accdb.csproj
   ARTIFACT_PREFIX: Takt.MesAccdb
 
 jobs:
@@ -39,8 +39,8 @@ jobs:
       - name: Prepare appsettings.json
         shell: pwsh
         run: |
-          $example = 'src/Takt.Wpf/appsettings.example.json'
-          $target = 'src/Takt.Wpf/appsettings.json'
+          $example = 'src/Takt.Accdb/appsettings.example.json'
+          $target = 'src/Takt.Accdb/appsettings.json'
           if (-not (Test-Path -LiteralPath $target)) {
             if (-not (Test-Path -LiteralPath $example)) {
               throw "missing $example"
@@ -86,7 +86,7 @@ jobs:
               if ($LASTEXITCODE -ne 0) {
                 throw "dotnet publish failed: $tfm $rid"
               }
-              $exe = Join-Path $out 'Takt.Wpf.exe'
+              $exe = Join-Path $out 'Takt.Accdb.exe'
               if (-not (Test-Path -LiteralPath $exe)) {
                 throw "missing $exe"
               }

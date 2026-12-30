@@ -98,7 +98,7 @@ public sealed class TaktAccdbFileDownloadDto
                 ("BackupPath", BackupPath),
                 ("Message", TaktUiRuntime.T(Message)))
             : TaktUiRuntime.Fill(
-                "ui.text.statusfilenamerowrowcountnewinsertedupdadbe106.message",
+                "ui.text.rownewupdate.message",
                 ("Status", TaktUiRuntime.T(Status)),
                 ("FileName", FileName),
                 ("RowCount", RowCount.ToString()),

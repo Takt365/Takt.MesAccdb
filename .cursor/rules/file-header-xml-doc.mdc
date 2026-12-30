@@ -16,7 +16,7 @@ alwaysApply: true
 // ========================================
 // 项目名称：节拍·Takt.MesAccdb
 // 命名空间：Takt.Services.Interfaces
-// 文件名称：ITaktLanguageService.cs
+// 文件名称：ITaktAccdbCultureService.cs
 // 创建时间：2026-12-19
 // 创建人：Takt365(Cursor AI)
 // 功能描述：语言信息加载、查询与维护。
@@ -31,7 +31,7 @@ alwaysApply: true
 ```xml
 <!-- ========================================
      项目名称：节拍·Takt.MesAccdb
-     命名空间：Takt.Wpf.Resources
+     命名空间：Takt.Accdb.Resources
      文件名称：TaktDataGridStyles.xaml
      创建时间：2026-12-19
      创建人：Takt365(Cursor AI)

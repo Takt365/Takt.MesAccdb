@@ -124,7 +124,7 @@ public sealed class TaktPpSapEcnService : ITaktPpSapEcnService
     {
         TaktDtoValidator.EnsureValid(dto);
         var entity = await _ppSapEcnRepository.GetByIdAsync(dto.Guid).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("ui.text.text3cc4645e.message");
+            ?? throw new InvalidOperationException("ui.text.recorddoesnotexist.message");
         dto.Adapt(entity);
         await _ppSapEcnRepository.UpdateAsync(entity).ConfigureAwait(false);
         return entity.Adapt<TaktPpSapEcnDto>();

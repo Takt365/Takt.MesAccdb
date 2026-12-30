@@ -1,245 +1,244 @@
-# 生产数据
+# Mes Data
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-HK.md) · [日本語](README.ja-JP.md)
 
 <p align="center">
-  <img src="src/Takt.Wpf/Assets/takt-accdb.png" alt="生产数据" width="96" />
+  <img src="src/Takt.Accdb/Assets/takt-accdb.png" alt="Mes Data" width="96" />
 </p>
 
-<p align="center"><strong>算节拍 · 调平衡 · 稳产线</strong></p>
+<p align="center"><strong>Calculate takt · Balance the line · Stabilize production</strong></p>
 
-从 FTP 下载 accdb，写入 `Sap_Data` 既有生产表，成功后移到备份目录。不建、不改业务表。  
-Windows 10.0.17763 或更高 · WinUI 3 · 自包含发布 · 需匹配位数的 ACE
+Download Access files from FTP, write them into the existing `Sap_Data` production tables, then move successful files to backup. The app does not create or alter business tables.
 
-工程名：**Takt.MesAccdb**　版本：**0.1.0.0**　开发者：**Takt365**
+Windows 10.0.17763 or later · WinUI 3 · Self-contained · Matching-bitness ACE required
+
+> [!NOTE]
+> Project **Takt.MesAccdb** · Version **0.1.0.0** · Developer **Takt365**.
+> Passwords in FTP and mail settings must be DPAPI ciphertext. Do not store plaintext.
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/main.png" alt="主界面" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/main.png" alt="Main window" width="860" />
 </p>
 
-<p align="center"><em>左侧：FTP服务器 / 工作目录 / 系统信息 / 定时任务；帮助在栏底</em></p>
+<p align="center"><em>Main window. Left pane: Home, Settings, Scheduling, Identity, Localization, Logs, and Help.</em></p>
 
-[要点](#要点) ·
-[安装](#安装) ·
-[首次运行](#首次运行) ·
-[日常使用](#日常使用) ·
-[处理流程](#处理流程) ·
-[配置](#配置) ·
-[工程结构](#工程结构) ·
-[开发与打包](#开发与打包) ·
-[帮助](#帮助) ·
-[截图](#截图) ·
-[许可与致谢](#许可与致谢)
+[Highlights](#highlights) ·
+[Install](#install) ·
+[First run](#first-run) ·
+[Daily use](#daily-use) ·
+[How it works](#how-it-works) ·
+[Configuration](#configuration) ·
+[Project layout](#project-layout) ·
+[Development](#development) ·
+[Help](#help) ·
+[Screenshots](#screenshots) ·
+[License](#license)
 
 ---
 
-## 要点
+## Highlights
 
-### 按序落库
-`item` → `ec` → `ec_sub` → `order` → `serial` → `st` → `model`，键存在则更新，否则新增。
+### Write in a fixed order
+Files are processed as `item` → `ec` → `ec_sub` → `order` → `serial` → `st` → `model`. If the key already exists, the row is updated; otherwise it is inserted.
 
-### 成功才清源
-落库成功后删除 FTP 源并移到备份；失败留在下载目录，不删远程。
+### Keep the source until the write succeeds
+After a successful write, the FTP source is deleted and the local file moves to backup. On failure, the file stays in the download folder and the remote file is left in place.
 
-### 定时可配
-一次 / 每天 / 每周 / 每月，写入 `MesAccdbTask.xml`；定时开启后手工操作锁定。
+### Schedule that locks manual work
+Choose once, daily, weekly, or monthly. The plan is saved in `MesAccdbTask.xml`. While the schedule is on, Run, Compress, Test, and Switch stay locked.
 
 ---
 
-## 安装
+## Install
 
-1. 运行 `Takt.MesAccdb-{版本}-win-x86_64.exe` 或 `Takt.MesAccdb-{版本}-win-arm64.exe`，或解压 `artifacts\publish\{tfm}\win-x86` / `win-x64` / `win-arm64` 后运行 `Takt.Wpf.exe`。
-2. 确认安装目录已有：
-   - `appsettings.json`（`Sap_Data` 连接串）
+1. Run `Takt.MesAccdb-{version}-win-x86_64.exe` or `Takt.MesAccdb-{version}-win-arm64.exe`. You can also extract `artifacts\publish\{tfm}\win-x86`, `win-x64`, or `win-arm64` and run `Takt.Accdb.exe`.
+2. Confirm the install folder contains:
+   - `appsettings.json` (`Sap_Data` connection string)
    - `MesAccdbFtpSetting.xml`
    - `MesAccdbMail.xml`
-3. 密码须为 DPAPI 密文（`Takt.Dpapi\pwd`），勿写明文。
-4. 本机需安装与程序位数匹配的 **ACE**（Access 引擎）。
+3. Install **ACE** (the Access engine) that matches the application bitness.
 
-目标安装版本：Windows 10.0.17763 或更高。安装程序先核对该机器已安装的 OS、架构、.NET Desktop Runtime 8.0 或更高、匹配位数的 ACE、Visual C++ 可再发行组件；不匹配时提示当前版本、需要版本，以及如何安装和升级。
+Setup first checks the installed OS, architecture, .NET Desktop Runtime 8.0 or later, matching-bitness ACE, and the Visual C++ redistributable. If they do not match, it reports the current version, the required version, and how to install or upgrade.
 
 ---
 
-## 首次运行
+## First run
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/login.png" alt="登录窗口" width="640" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/login.png" alt="Sign-in window" width="640" />
 </p>
 
-<p align="center"><em>登录窗：域用户、取消 / 登录</em></p>
+<p align="center"><em>Sign-in window: current domain user, Cancel / Sign in.</em></p>
 
-1. 启动 → 登录（当前域用户）。
-2. **无目录记录时**选择数据根（起点：文档目录）。例如 `C:\takt` → 使用/创建 `DownFile`、`BackFile`，写入 `MesAccdbDirs.xml`；下次自动沿用。
-3. 进入主界面。ACE 不匹配时界面会提示下载对应位数驱动，操作按钮不可用。
-
----
-
-## 日常使用
-
-| 按钮 | 作用 |
-|------|------|
-| FTP服务器 | 主机 / 远程目录 / 用户；「测试」测连接与列目录 |
-| 工作目录 | 下载 / 备份路径；「切换」重选数据根并保存 |
-| 系统信息 | ACE / 数据库环境 |
-| 定时任务 | 执行计划、定时 / 执行 / 压缩与执行日志 |
-| 帮助 | 左侧栏底部手风琴：手册 / 许可 / 关于 |
-
-定时开启后：执行 / 压缩 / 测试 / 切换不可用。
+1. Start the app and sign in with the current domain user.
+2. **If no folder record exists**, choose the data root. The picker starts at Documents. For example, choose `C:\takt`. The app uses or creates `DownFile` and `BackFile`, then writes `MesAccdbDirs.xml`. The next start reuses that choice.
+3. Open the main window. If ACE bitness does not match, the UI asks for the matching driver and action buttons stay disabled.
 
 ---
 
-## 处理流程
+## Daily use
 
-1. 列出 FTP 远程目录（默认 `DTA_ec`）；空则结束。
-2. 按序：`item` → `ec` → `ec_sub` → `order` → `serial` → `st` → `model`（均为 `.accdb`）。
-3. 键存在则更新，否则新增。
-4. 成功：删 FTP 源 → 移到备份（`yyyyMMdd_原文件名`，重名 `_1`…）；失败留在下载目录，不删远程。
-5. 压缩：定时每月 1 日 `00:00` → `yyyyMM_task.zip`；手工 → `yyyyMM_manual.zip`。
-6. 写 `Takt_Wpf_MesAccdb_FileLog`；邮件主题 `[DB生产数据-xxx]`，xxx 为具体文件，例如 `[DB生产数据-item]`。
+| Page | What it does |
+|---|---|
+| Home | Shortcuts to the main tasks. |
+| Settings | Tabs: FTP, Directory, Configs, and Passwords. FTP holds host, remote folder, and user; Test checks the connection and lists the folder. Directory holds download and backup paths; Switch reselects the data root and saves it. Configs shows ACE and the database environment. |
+| Scheduling | Plan, schedule, run, compress, and the run log. |
+| Help | Tabs: Docs, License, About, and System Info. |
 
-| 文件 | 表 | 要点 |
-|------|-----|------|
-| `item.accdb` | `PP_SapMaterial` | 跳过第 1 列；空行不计；`C100` 全量写入并统计；`H100` 只覆盖 C100 的 Z019，单独统计 |
-| `ec.accdb` | `PP_SapEcn` | 按设变号；空行不计；新增发设变通知 |
-| `ec_sub.accdb` | `PP_SapEcnSub` | 多键唯一；空行不计 |
-| `order.accdb` | `PP_SapOrders` | 工厂 `C100`；空行不计 |
-| `serial.accdb` | `PP_SapOrderSerial` | 跳过第 1 列；工厂 `C100`；空行不计 |
-| `st.accdb` | `PP_SapManhour` | 物料 + 工作中心；工厂 `C100`；空行不计 |
-| `model.accdb` | `PP_SapModelDest` | 跳过第 1 列；空行不计 |
-
-`InitDb=true` 只建 `Takt_Wpf_MesAccdb_OperLog`、`Takt_Wpf_MesAccdb_FileLog`。全部 `PP_Sap*` 不参与建改表。
-
-审计：新增写 `Creator` / `CreateTime`；更新写 `Modifier` / `ModifyTime` 且 `isDelete=0`（操作人截断 50 字符）。
+While the schedule is on, Run, Compress, Test, and Switch are unavailable.
 
 ---
 
-## 配置
+## How it works
 
-| 文件 | 用途 |
-|------|------|
-| `appsettings.json` | 连接串、`InitDb`、`Accdb:Files` |
-| `MesAccdbFtpSetting.xml` | FTP（密文密码） |
-| `MesAccdbMail.xml` | SMTP；Upload 完成/压缩；ecn 设变提醒 |
-| `MesAccdbTask.xml` | 界面保存的定时 |
-| `MesAccdbDirs.xml` | 运行期：数据根与 DownFile / BackFile |
+1. List the FTP remote folder (default `DTA_ec`). Stop if it is empty.
+2. Process files in order: `item` → `ec` → `ec_sub` → `order` → `serial` → `st` → `model` (all `.accdb`).
+3. Update when the key exists; otherwise insert.
+4. On success, delete the FTP source and move the file to backup as `yyyyMMdd_original name`. Duplicate names get `_1`, `_2`, and so on. On failure, the file stays in the download folder and the remote file is not deleted.
+5. Compression: scheduled on the 1st of each month at `00:00` writes `yyyyMM_task.zip`; a manual run writes `yyyyMM_manual.zip`.
+6. Write `Takt_Wpf_MesAccdb_FileLog`. Mail subject is `[DB生产数据-xxx]`, where xxx is the file, for example `[DB生产数据-item]`.
 
-版本与版权以根目录 `Directory.Build.props` 为准。
+| File | Table | Notes |
+|---|---|---|
+| `item.accdb` | `PP_SapMaterial` | Skip column 1 and empty rows. Write and count every `C100` row. `H100` only overwrites C100 Z019 and is counted separately. |
+| `ec.accdb` | `PP_SapEcn` | Keyed by change number. Empty rows are skipped. An insert sends a change notice. |
+| `ec_sub.accdb` | `PP_SapEcnSub` | Multi-key unique. Empty rows are skipped. |
+| `order.accdb` | `PP_SapOrders` | Plant `C100`. Empty rows are skipped. |
+| `serial.accdb` | `PP_SapOrderSerial` | Skip column 1. Plant `C100`. Empty rows are skipped. |
+| `st.accdb` | `PP_SapManhour` | Material + work center. Plant `C100`. Empty rows are skipped. |
+| `model.accdb` | `PP_SapModelDest` | Skip column 1. Empty rows are skipped. |
+
+`InitDb=true` creates only `Takt_Wpf_MesAccdb_OperLog` and `Takt_Wpf_MesAccdb_FileLog`. No `PP_Sap*` table is created or altered.
+
+**Audit.** An insert writes `Creator` / `CreateTime`. An update writes `Modifier` / `ModifyTime` and `isDelete=0`. The operator name is truncated to 50 characters.
 
 ---
 
-## 工程结构
+## Configuration
+
+| File | Purpose |
+|---|---|
+| `appsettings.json` | Connection string, `InitDb`, and `Accdb:Files` |
+| `MesAccdbFtpSetting.xml` | FTP host, folder, user, and encrypted password |
+| `MesAccdbMail.xml` | SMTP; upload completion and compression; Ecn change reminder |
+| `MesAccdbTask.xml` | Schedule saved from the UI |
+| `MesAccdbDirs.xml` | Runtime data root and `DownFile` / `BackFile` |
+
+Version and copyright come from `Directory.Build.props` in the repo root.
+
+---
+
+## Project layout
 
 ```
 src/
-├── Takt.Models
-├── Takt.Infrastructure
-├── Takt.Services
-└── Takt.Wpf          ← 启动项目
+├── Takt.Models          ← anemic entities (SqlSugar attributes) + DTOs/constants & seeds/enums/paging & utilities; repository & port interfaces, RBAC, config options
+├── Takt.Infrastructure  ← SqlSugar context & schema, generic repository TaktRepository<T> (with transactions), config, Serilog logging, DPAPI crypto, ACE/FTP/Mail access
+├── Takt.Services        ← use cases & interfaces: Auth/Biz service interfaces & implementations, FluentValidation, Mapster; coordinates ITaktRepository<T> without owning a DB connection
+└── Takt.Accdb          ← startup project (WinUI 3): windows/pages/controls, ViewModels (MVVM), commands/binding/navigation, localization, Hangfire scheduling; business via Services, connection test/password re-encrypt/config read-write reach Infrastructure directly
     └── Docs
-        ├── Images/{语言}/     ← README 与手册共用截图
-        └── Guides/{语言}/index.html ← 应用内手册
+        ├── Images/{language}/              ← screenshots shared by README and the guide
+        └── Guides/{language}/index.html    ← in-app guide
 ```
+
+Dependency direction: `Takt.Accdb → Takt.Services → Takt.Models` and `Takt.Accdb → Takt.Infrastructure → Takt.Models` (UI references both Services and Infrastructure).
 
 ---
 
-## 开发与打包
+## Development
 
-开发机需：Windows 10.0.17763 或更高。  
-目标安装版本：Windows 10.0.17763 或更高。
+Development machine: Windows 10.0.17763 or later.  
+Target install version: Windows 10.0.17763 or later.
 
-| 脚本 | 作用 |
-|------|------|
-| `build.bat` | 编译 |
-| `startup.bat` | 开发运行 |
-| `publish.bat` | .NET 8/9/10 × win-x86 / win-x64 / win-arm64 自包含 → `artifacts\publish\{tfm}\{rid}` |
-| `package.bat` | publish + Inno Setup 7 → 打出 `-win-x86_64` 与 `-win-arm64` 两个安装包，支持 .NET 8 及以上 |
-| `tools\Capture-Window.ps1` | 捕获指定窗口到 PNG |
-| `tools\Capture-DocsScreenshots.ps1` | 启动程序并更新 `src\Takt.Wpf\Docs\Images\{语言}` 下各页截图，并同步到输出目录 `Docs\Images` |
+| Script | Purpose |
+|---|---|
+| `build.bat` | Build |
+| `startup.bat` | Run for development |
+| `publish.bat` | Self-contained publish: .NET 8/9/10 × win-x86 / win-x64 / win-arm64 → `artifacts\publish\{tfm}\{rid}` |
+| `package.bat` | Publish, then build `-win-x86_64` and `-win-arm64` installers with Inno Setup 7. Supports .NET 8 or later. |
+| `tools\Capture-Window.ps1` | Capture a window to PNG |
+| `tools\Capture-DocsScreenshots.ps1` | Start the app, refresh screenshots under `src\Takt.Accdb\Docs\Images\{language}`, and sync them to output `Docs\Images` |
 
 ```text
 .\package.bat
-→ artifacts\setup\Takt.MesAccdb-{版本}-win-x86_64.exe
-→ artifacts\setup\Takt.MesAccdb-{版本}-win-arm64.exe
+→ artifacts\setup\Takt.MesAccdb-{version}-win-x86_64.exe
+→ artifacts\setup\Takt.MesAccdb-{version}-win-arm64.exe
 ```
 
-打包前关闭本程序。图标：`Assets\takt-accdb.ico`（与 `setup\Takt.MesAccdb.iss` 一致）。
+Close this app before packaging. Icon: `Assets\takt-accdb.ico` (must match `setup\Takt.MesAccdb.iss`).
 
 ---
 
-## 帮助
+## Help
 
-左侧栏底部「帮助」手风琴展开后：
+Open Help on the left pane:
 
-- **文档**：应用内手册窗，加载 `Docs\Guides\{语言}\index.html`
-- **许可**：专有许可与版权说明
-- **关于**：产品名、版本、开发者；内含「服务条款」「许可状态」
+- **Docs**: in-app guide. Loads `Docs\Guides\{language}\index.html`.
+- **License**: proprietary license and copyright.
+- **About**: product name, version, and developer. Includes Terms of Service and License status.
+- **System Info**: ACE and database environment.
 
 ---
 
-## 截图
+## Screenshots
 
-应用内手册按当前语言加载 `src/Takt.Wpf/Docs/Guides/{语言}/index.html`。截图只放在 `src/Takt.Wpf/Docs/Images/{语言}/`，手册与 README 共用这一份。其余语言目录内容相同、界面语言不同。
-
-<p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/login.png" alt="登录窗口" width="640" />
-</p>
+The in-app guide loads `src/Takt.Accdb/Docs/Guides/{language}/index.html` for the current language. Screenshots live only in `src/Takt.Accdb/Docs/Images/{language}/` and are shared by the guide and this README. Other language folders show the same pages with a different UI language: `zh-CN`, `en-US`, `ja-JP`, `zh-HK`.
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/main.png" alt="主界面" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/ftp.png" alt="Settings → FTP" width="860" />
 </p>
+
+<p align="center"><em>Settings → FTP</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/ftp.png" alt="FTP服务器" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/dirs.png" alt="Settings → Directory" width="860" />
 </p>
+
+<p align="center"><em>Settings → Directory</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/dirs.png" alt="工作目录" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/system.png" alt="Help → System Info" width="860" />
 </p>
+
+<p align="center"><em>Help → System Info</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/system.png" alt="系统信息" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/schedule.png" alt="Scheduling" width="860" />
 </p>
+
+<p align="center"><em>Scheduling</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/schedule.png" alt="定时任务" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/perm.png" alt="Authentication" width="860" />
 </p>
+
+<p align="center"><em>Authentication</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/perm.png" alt="身份认证" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/culture.png" alt="Localization" width="860" />
 </p>
+
+<p align="center"><em>Localization</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/language.png" alt="本地化" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/help.png" alt="Docs" width="860" />
 </p>
+
+<p align="center"><em>Docs</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/help.png" alt="文档" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/license.png" alt="License" width="860" />
 </p>
+
+<p align="center"><em>License</em></p>
 
 <p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/license.png" alt="许可" width="860" />
+  <img src="src/Takt.Accdb/Docs/Images/en-US/about.png" alt="About" width="860" />
 </p>
 
-<p align="center">
-  <img src="src/Takt.Wpf/Docs/Images/zh-CN/about.png" alt="关于" width="860" />
-</p>
+<p align="center"><em>About</em></p>
 
-| 文件 | 说明 |
-|------|------|
-| `src/Takt.Wpf/Assets/takt-accdb.png` | 产品图标 |
-| `src/Takt.Wpf/Docs/Images/{语言}/login.png` | 登录窗口 |
-| `src/Takt.Wpf/Docs/Images/{语言}/main.png` | 主界面 |
-| `src/Takt.Wpf/Docs/Images/{语言}/ftp.png` | FTP服务器 |
-| `src/Takt.Wpf/Docs/Images/{语言}/dirs.png` | 工作目录 |
-| `src/Takt.Wpf/Docs/Images/{语言}/system.png` | 系统信息 |
-| `src/Takt.Wpf/Docs/Images/{语言}/schedule.png` | 定时任务 |
-| `src/Takt.Wpf/Docs/Images/{语言}/perm.png` | 身份认证 |
-| `src/Takt.Wpf/Docs/Images/{语言}/language.png` | 本地化 |
-| `src/Takt.Wpf/Docs/Images/{语言}/help.png` | 文档 |
-| `src/Takt.Wpf/Docs/Images/{语言}/license.png` | 许可 |
-| `src/Takt.Wpf/Docs/Images/{语言}/about.png` | 关于 |
-
-语言目录：`zh-CN`、`en-US`、`ja-JP`、`zh-HK`。
-
-更新截图：
+Refresh screenshots:
 
 ```powershell
 .\tools\Capture-DocsScreenshots.ps1 -App MesAccdb
@@ -247,15 +246,15 @@ src/
 
 ---
 
-## 许可与致谢
+## License
 
-| 项 | 内容 |
-|----|------|
-| 项目名称 | Takt.MesAccdb |
-| 产品名称 | 生产数据 |
-| 开发者 | Takt365 |
-| 版本号 | 0.1.0.0 |
-| 许可 | 专有软件。未经授权不得复制、修改、分发或用于其他用途。 |
-| 版权 | Copyright (c) 2025-2026 节拍科技有限公司。保留所有权利。 |
+| Item | Content |
+|---|---|
+| Project | Takt.MesAccdb |
+| Product | Mes Data |
+| Developer | Takt365 |
+| Version | 0.1.0.0 |
+| License | Proprietary software. Copying, modification, distribution, or other use without authorization is not allowed. |
+| Copyright | Copyright (c) 2025-2026 Takt Technology Co., Ltd. All rights reserved. |
 
-口号：让产线，踩准客户的节拍。
+Keep the line on the customer's takt.

@@ -33,13 +33,13 @@ public static class TaktAceEnvironment
     /// 64 位 Access Runtime 安装包地址。
     /// </summary>
     public const string RuntimeSetupX64Url =
-        "https://c2rsetup.officeapps.live.com/c2r/download.aspx?ProductreleaseID=AccessRuntimeRetail&language=zh-cn&platform=x64";
+        "https://c2rsetup.officeapps.live.com/c2r/download.aspx?ProductreleaseID=AccessRuntimeRetail&culture=zh-cn&platform=x64";
 
     /// <summary>
     /// 32 位 Access Runtime 安装包地址。
     /// </summary>
     public const string RuntimeSetupX86Url =
-        "https://c2rsetup.officeapps.live.com/c2r/download.aspx?ProductreleaseID=AccessRuntimeRetail&language=zh-cn&platform=x86";
+        "https://c2rsetup.officeapps.live.com/c2r/download.aspx?ProductreleaseID=AccessRuntimeRetail&culture=zh-cn&platform=x86";
 
     /// <summary>
     /// Access Database Engine 说明页。
@@ -93,7 +93,7 @@ public static class TaktAceEnvironment
             {
                 return Finish(true, processBits, ace64, ace32, ace64,
                     TaktUiRuntime.Fill(
-                        "ui.text.nativemicrosoftaceoledbmatchesprogrambit2071b7.message",
+                        "ui.text.nativemicrosoftaceoledbmatchesprogram64b.message",
                         ("ace64", ace64)));
             }
 
@@ -101,7 +101,7 @@ public static class TaktAceEnvironment
             {
                 return Finish(false, processBits, ace64, ace32, null,
                     TaktUiRuntime.Fill(
-                        "ui.text.thecurrentprogramisbitandthismachineonlyc9149b.message",
+                        "ui.text.thecurrentprogramis64bitandthismachineon.message",
                         ("ace32", ace32)));
             }
         }
@@ -111,7 +111,7 @@ public static class TaktAceEnvironment
             {
                 return Finish(true, processBits, ace64, ace32, ace32,
                     TaktUiRuntime.Fill(
-                        "ui.text.nativemicrosoftaceoledbmatchesprogrambitc1765e.message",
+                        "ui.text.nativemicrosoftaceoledbmatchesprogram32b.message",
                         ("ace32", ace32)));
             }
 
@@ -119,13 +119,13 @@ public static class TaktAceEnvironment
             {
                 return Finish(false, processBits, ace64, ace32, null,
                     TaktUiRuntime.Fill(
-                        "ui.text.thecurrentprogramisbitandthismachineonly25b6b1.message",
+                        "ui.text.thecurrentprogramis32bitandthismachineon.message",
                         ("ace64", ace64)));
             }
         }
 
         return Finish(false, processBits, ace64, ace32, null,
-            TaktUiRuntime.T("ui.text.microsoftaceoledbisnotinstalledonthismac057b1d.message"));
+            TaktUiRuntime.T("ui.text.microsoftaceoledb160150120isnotinstalled.message"));
     }
 
     /// <summary>
@@ -181,7 +181,7 @@ public static class TaktAceEnvironment
         var downloadHint = matched
             ? string.Empty
             : TaktUiRuntime.Fill(
-                "ui.text.pleasedownloadthecorrectprocessbitsbitdra824dd.success",
+                "ui.text.pleasedownloadthecorrectbitdriverandreop2.success",
                 ("processBits", processBits.ToString()));
 
         return new TaktAceMatchResult

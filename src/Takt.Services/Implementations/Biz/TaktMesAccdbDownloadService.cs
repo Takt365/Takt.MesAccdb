@@ -154,11 +154,11 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
         if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
         {
             Log.Information("已有下载上传在执行，跳过本次");
-            Report(progress, "ui.text.thereisalreadydownloadanduploadinprogres658e6f.message");
+            Report(progress, "ui.text.thereisalreadydownloadanduploadinprogres.message");
             return new TaktAccdbDownloadDto
             {
                 Skipped = true,
-                Message = "ui.text.thereisalreadydownloadanduploadinprogres658e6f.message"
+                Message = "ui.text.thereisalreadydownloadanduploadinprogres.message"
             };
         }
 
@@ -221,7 +221,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
             Report(progress, "ui.text.ftpconnectionfailedtimetaken.error" + ftpElapsedMs + "ui.text.milliseconds.fragment");
             var mailWarning = _mail.SendFtpConnectFailed(detail, TimeSpan.FromMilliseconds(ftpElapsedMs));
             result.Files.Add(RecordFailure("*", detail + mailWarning, ftpElapsedMs, mailAlreadySent: true));
-            result.Message = "ui.text.theftpconnectionfailedanerrormessagewassa8c48b.error" + mailWarning;
+            result.Message = "ui.text.theftpconnectionfailedanerrormessagewass.error" + mailWarning;
             Report(progress, result.Message);
             return result;
         }
@@ -262,16 +262,16 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
             if (remoteName is null)
             {
                 var miss = TaktUiRuntime.Fill(
-                    "ui.text.thefilewanteddoesnotexistandwillnotbepro148a93.message",
+                    "ui.text.thefiledoesnotexistandwillnotbeprocessed.message",
                     ("wanted", wanted),
                     ("inventory", inventory));
                 Log.Information("{Message} {Ftp}", miss, ftpContext);
                 Report(progress, TaktUiRuntime.Fill(
-                    "ui.text.thefilewanteddoesnotexistandwillnotbepro2ac872.message",
+                    "ui.text.thefiledoesnotexistandwillnotbeprocessed2.message",
                     ("wanted", wanted)));
                 var mailWarning = _mail.SendMissingFile(wanted, inventory);
                 var uiMsg = TaktUiRuntime.Fill(
-                    "ui.text.thefilewanteddoesnotexistandwillnotbepro2ac872.message",
+                    "ui.text.thefiledoesnotexistandwillnotbeprocessed2.message",
                     ("wanted", wanted)) + mailWarning;
                 if (!TaktStringHelper.IsNullOrWhiteSpace(mailWarning))
                     Report(progress, uiMsg);
@@ -520,7 +520,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
                 return (name, path);
         }
 
-        throw new IOException("ui.text.unabletogenerateuniquefilenamesintheback43f21c.message" + baseName);
+        throw new IOException("ui.text.unabletogenerateuniquefilenamesintheback.message" + baseName);
     }
 
     /// <summary>
@@ -591,7 +591,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
     {
         if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
         {
-            const string skip = "ui.text.thereisalreadyadownloadanduploadinprogre17e7e5.message";
+            const string skip = "ui.text.thereisalreadyadownloadanduploadinprogre.message";
             Log.Information(skip);
             Report(progress, skip);
             return new TaktBackupCompressDto { Skipped = true, Message = skip };
@@ -606,11 +606,11 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
             backupDir = _accdbOptions.ResolveBackupDirectory();
             var trigger = monthFilter is null ? "scheduled" : "manual";
             Report(progress, monthFilter is null
-                ? "ui.text.scheduledcompressionstartscompactingbulk04b6df.message"
+                ? "ui.text.scheduledcompressionstartscompactingbulk.message"
                 : "ui.text.manualcompressionstartsmonth.message" + monthFilter + "。");
             var zipped = CompressBackups(backupDir, DateTime.Now, monthFilter, zipTag);
             var message = zipped.Count == 0
-                ? (monthFilter is null ? "ui.text.scheduledcompressioncompletednobulkfilescee620.success" : "ui.text.manualcompressioncompletednoloosefilesthismonth.success")
+                ? (monthFilter is null ? "ui.text.scheduledcompressioncompletednobulkfiles.success" : "ui.text.manualcompressioncompletednoloosefilesthismonth.success")
                 : "ui.text.compressioncompleted2.success" + string.Join("、", zipped) + "。";
             Report(progress, message);
             Log.Information("BackFile 压缩结果 Trigger={Trigger} Tag={Tag} Month={Month} Zips=[{Zips}]", trigger, zipTag, monthFilter ?? "(before-current)", string.Join(", ", zipped));
@@ -685,7 +685,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
 
         var currentMonth = TaktDateHelper.FormatCompactMonth(asOf, CultureInfo.InvariantCulture);
         Log.Information(
-            "ui.text.backfilemonthlycompressionstartsdirdircu6742cf.message",
+            "ui.text.backfilemonthlycompressionstartsdircurre.message",
             backupDir,
             currentMonth,
             monthFilter is null ? "ScheduledBeforeCurrent" : "ManualMonth",
@@ -737,7 +737,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
         }
 
         Log.Information(
-            "ui.text.backfilemonthlycompressionscancompleteds22b947.success",
+            "ui.text.backfilemonthlycompressionscancompleteds.success",
             scanned,
             groups.Count,
             skippedZip,
@@ -757,7 +757,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
             var ordered = files.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
             var totalBytes = ordered.Sum(f => new FileInfo(f).Length);
             Log.Information(
-                "ui.text.backfileiscompressedbymonthmonthmonthzip3be507.message",
+                "ui.text.backfileiscompressedbymonthmonthziptagmo.message",
                 month,
                 zipPath,
                 zipTag,
@@ -820,7 +820,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
 
             created.Add(zipName);
             Log.Information(
-                "ui.text.backfilecompressioncompletedonamonthlyba2442c9.success",
+                "ui.text.backfilecompressioncompletedonamonthlyba.success",
                 zipName,
                 packed.Count,
                 deleted);

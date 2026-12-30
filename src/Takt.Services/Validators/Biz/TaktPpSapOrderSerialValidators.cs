@@ -30,14 +30,14 @@ public sealed class TaktPpSapOrderSerialCreateValidator : AbstractValidator<Takt
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_SER05_C002)
-            .NotEmpty().WithMessage("ui.text.text1947c956.required")
+            .NotEmpty().WithMessage("ui.text.workordercannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n102.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.workordercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_SER05_C003)
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_SER05_C004)
-            .NotEmpty().WithMessage("ui.text.text5a4e07ed.required")
+            .NotEmpty().WithMessage("ui.text.serialnumbercannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n4021.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.serialnumbercontainsspecialcharacter.invalid");
         RuleFor(x => x.Remark)
@@ -45,7 +45,7 @@ public sealed class TaktPpSapOrderSerialCreateValidator : AbstractValidator<Takt
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }
 
@@ -63,14 +63,14 @@ public sealed class TaktPpSapOrderSerialUpdateValidator : AbstractValidator<Takt
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_SER05_C002)
-            .NotEmpty().WithMessage("ui.text.text1947c956.required")
+            .NotEmpty().WithMessage("ui.text.workordercannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n102.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.workordercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_SER05_C003)
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_SER05_C004)
-            .NotEmpty().WithMessage("ui.text.text5a4e07ed.required")
+            .NotEmpty().WithMessage("ui.text.serialnumbercannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n4021.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.serialnumbercontainsspecialcharacter.invalid");
         RuleFor(x => x.Remark)
@@ -78,7 +78,7 @@ public sealed class TaktPpSapOrderSerialUpdateValidator : AbstractValidator<Takt
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
         RuleFor(x => x.Guid)
             .NotEmpty().WithMessage("ui.text.guid.message");
     }
@@ -98,14 +98,14 @@ public sealed class TaktPpSapOrderSerialImportValidator : AbstractValidator<Takt
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_SER05_C002)
-            .NotEmpty().WithMessage("ui.text.text1947c956.required")
+            .NotEmpty().WithMessage("ui.text.workordercannotbeempty.required")
             .MaximumLength(10).WithMessage("ui.text.n102.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.workordercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_SER05_C003)
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_SER05_C004)
-            .NotEmpty().WithMessage("ui.text.text5a4e07ed.required")
+            .NotEmpty().WithMessage("ui.text.serialnumbercannotbeempty.required")
             .MaximumLength(40).WithMessage("ui.text.n4021.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.serialnumbercontainsspecialcharacter.invalid");
         RuleFor(x => x.Remark)
@@ -113,6 +113,6 @@ public sealed class TaktPpSapOrderSerialImportValidator : AbstractValidator<Takt
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }

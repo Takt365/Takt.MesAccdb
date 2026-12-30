@@ -92,7 +92,7 @@ public static class TaktPermCodes
     public const string MenuCodeHome = "MENU_MESACCDB_HOME";
 
     /// <summary>
-    /// 菜单-主页。
+    /// 主页。
     /// </summary>
     /// <remarks>
     /// 值为 menu:mesaccdb:home:list。
@@ -100,7 +100,7 @@ public static class TaktPermCodes
     public const string MenuHome = "menu:mesaccdb:home:list";
 
     /// <summary>
-    /// 菜单-系统设置。
+    /// 系统设置。
     /// </summary>
     /// <remarks>
     /// 值为 dir:mesaccdb:settings:list。
@@ -109,17 +109,17 @@ public static class TaktPermCodes
     public const string MenuSettings = "dir:mesaccdb:settings:list";
 
     /// <summary>
-    /// 菜单-FTP服务器。
+    /// FTP服务器。
     /// </summary>
     public const string MenuFtp = "menu:mesaccdb:ftp:list";
 
     /// <summary>
-    /// 菜单-工作目录。
+    /// 工作目录。
     /// </summary>
     public const string MenuDirs = "menu:mesaccdb:dirs:list";
 
     /// <summary>
-    /// 菜单-系统参数。
+    /// 系统参数。
     /// </summary>
     /// <remarks>
     /// 值为 menu:mesaccdb:params:list。
@@ -128,7 +128,7 @@ public static class TaktPermCodes
     public const string MenuParams = "menu:mesaccdb:params:list";
 
     /// <summary>
-    /// 菜单-密码管理。
+    /// 密码管理。
     /// </summary>
     /// <remarks>
     /// 值为 menu:mesaccdb:passwords:list。
@@ -144,7 +144,7 @@ public static class TaktPermCodes
     public const string ActionSystemTest = "btn:mesaccdb:system:test";
 
     /// <summary>
-    /// 菜单-系统信息。
+    /// 系统信息。
     /// </summary>
     /// <remarks>
     /// 值为 menu:mesaccdb:system:list。
@@ -153,57 +153,57 @@ public static class TaktPermCodes
     public const string MenuSystem = "menu:mesaccdb:system:list";
 
     /// <summary>
-    /// 菜单-系统日志。
+    /// 系统日志。
     /// </summary>
     public const string MenuLog = "dir:mesaccdb:log:list";
 
     /// <summary>
-    /// 菜单-操作日志。
+    /// 操作日志。
     /// </summary>
     public const string MenuLogOper = "menu:mesaccdb:logoper:list";
 
     /// <summary>
-    /// 菜单-处理日志。
+    /// 处理日志。
     /// </summary>
     public const string MenuLogProcess = "menu:mesaccdb:logprocess:list";
 
     /// <summary>
-    /// 菜单-运行日志。
+    /// 运行日志。
     /// </summary>
     public const string MenuLogRun = "menu:mesaccdb:logrun:list";
 
     /// <summary>
-    /// 菜单-定时任务。
+    /// 定时任务。
     /// </summary>
     public const string MenuSchedule = "menu:mesaccdb:schedule:list";
 
     /// <summary>
-    /// 菜单-身份认证。
+    /// 身份认证。
     /// </summary>
     public const string MenuPerm = "dir:mesaccdb:perm:list";
 
     /// <summary>
-    /// 菜单-系统用户。
+    /// 系统用户。
     /// </summary>
     public const string MenuUser = "menu:mesaccdb:user:list";
 
     /// <summary>
-    /// 菜单-系统菜单。
+    /// 系统菜单。
     /// </summary>
     public const string MenuCatalog = "menu:mesaccdb:menu:list";
 
     /// <summary>
-    /// 菜单-系统角色。
+    /// 系统角色。
     /// </summary>
     public const string MenuRole = "menu:mesaccdb:role:list";
 
     /// <summary>
-    /// 菜单-用户角色。
+    /// 用户角色。
     /// </summary>
     public const string MenuUserRole = "menu:mesaccdb:userrole:list";
 
     /// <summary>
-    /// 菜单-角色菜单。
+    /// 角色菜单。
     /// </summary>
     public const string MenuRoleMenu = "menu:mesaccdb:rolemenu:list";
 
@@ -213,7 +213,7 @@ public static class TaktPermCodes
     public const string MenuCodeLocale = "DIR_MESACCDB_LOCALE";
 
     /// <summary>
-    /// 菜单-本地化。
+    /// 本地化。
     /// </summary>
     /// <remarks>
     /// 值为 dir:mesaccdb:locale:list。
@@ -222,32 +222,32 @@ public static class TaktPermCodes
     public const string MenuLocale = "dir:mesaccdb:locale:list";
 
     /// <summary>
-    /// 菜单-本地化语言。
+    /// 本地化语言。
     /// </summary>
-    public const string MenuLanguage = "menu:mesaccdb:language:list";
+    public const string MenuCulture = "menu:mesaccdb:culture:list";
 
     /// <summary>
-    /// 菜单-本地化翻译。
+    /// 本地化翻译。
     /// </summary>
     public const string MenuTranslation = "menu:mesaccdb:translation:list";
 
     /// <summary>
-    /// 菜单-系统帮助。
+    /// 系统帮助。
     /// </summary>
     public const string MenuHelp = "dir:mesaccdb:help:list";
 
     /// <summary>
-    /// 菜单-文档。
+    /// 文档。
     /// </summary>
     public const string MenuHelpDoc = "menu:mesaccdb:helpdoc:list";
 
     /// <summary>
-    /// 菜单-查看许可。
+    /// 查看许可。
     /// </summary>
     public const string MenuHelpLicense = "menu:mesaccdb:helplicense:list";
 
     /// <summary>
-    /// 菜单-关于生产数据。
+    /// 关于生产数据。
     /// </summary>
     public const string MenuHelpAbout = "menu:mesaccdb:helpabout:list";
 
@@ -289,9 +289,9 @@ public static class TaktPermCodes
     /// 更新设变邮件密码。
     /// </summary>
     /// <remarks>
-    /// 值为 btn:mesaccdb:passwords:ecnmail。挂在密码管理菜单下。
+    /// 值为 btn:mesaccdb:passwords:Ecnmail。挂在密码管理菜单下。
     /// </remarks>
-    public const string ActionPasswordsEcnMail = "btn:mesaccdb:passwords:ecnmail";
+    public const string ActionPasswordsEcnMail = "btn:mesaccdb:passwords:Ecnmail";
 
     /// <summary>
     /// 启动或停止定时。
@@ -541,37 +541,37 @@ public static class TaktPermCodes
     /// <summary>
     /// 本地化语言查询。
     /// </summary>
-    public const string ActionLanguageQuery = "btn:mesaccdb:language:query";
+    public const string ActionCultureQuery = "btn:mesaccdb:culture:query";
 
     /// <summary>
     /// 本地化语言刷新。
     /// </summary>
-    public const string ActionLanguageReload = "btn:mesaccdb:language:reload";
+    public const string ActionCultureReload = "btn:mesaccdb:culture:reload";
 
     /// <summary>
     /// 本地化语言新增。
     /// </summary>
-    public const string ActionLanguageCreate = "btn:mesaccdb:language:create";
+    public const string ActionCultureCreate = "btn:mesaccdb:culture:create";
 
     /// <summary>
     /// 本地化语言更新。
     /// </summary>
-    public const string ActionLanguageUpdate = "btn:mesaccdb:language:update";
+    public const string ActionCultureUpdate = "btn:mesaccdb:culture:update";
 
     /// <summary>
     /// 本地化语言删除。
     /// </summary>
-    public const string ActionLanguageDelete = "btn:mesaccdb:language:delete";
+    public const string ActionCultureDelete = "btn:mesaccdb:culture:delete";
 
     /// <summary>
     /// 本地化语言导入。
     /// </summary>
-    public const string ActionLanguageImport = "btn:mesaccdb:language:import";
+    public const string ActionCultureImport = "btn:mesaccdb:culture:import";
 
     /// <summary>
     /// 本地化语言导出。
     /// </summary>
-    public const string ActionLanguageExport = "btn:mesaccdb:language:export";
+    public const string ActionCultureExport = "btn:mesaccdb:culture:export";
 
     /// <summary>
     /// 本地化翻译查询。
@@ -681,7 +681,7 @@ public static class TaktPermCodes
     /// <summary>
     /// 本地化语言重置。
     /// </summary>
-    public const string ActionLanguageReset = "btn:mesaccdb:language:reset";
+    public const string ActionCultureReset = "btn:mesaccdb:culture:reset";
 
     /// <summary>
     /// 本地化翻译重置。
@@ -720,7 +720,7 @@ public static class TaktPermCodes
         "Role" => MenuRole,
         "UserRole" => MenuUserRole,
         "RoleMenu" => MenuRoleMenu,
-        "Language" => MenuLocale,
+        "Culture" => MenuLocale,
         "Translation" => MenuTranslation,
         "Locale" => MenuLocale,
         "Help" => MenuHelp,

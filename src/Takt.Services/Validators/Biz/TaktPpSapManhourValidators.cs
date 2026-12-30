@@ -27,11 +27,11 @@ public sealed class TaktPpSapManhourCreateValidator : AbstractValidator<TaktPpSa
     public TaktPpSapManhourCreateValidator()
     {
         RuleFor(x => x.D_SAP_ZPBLD_Z001)
-            .NotEmpty().WithMessage("ui.text.text6f1c1817.required")
+            .NotEmpty().WithMessage("ui.text.plantcannotbeempty.required")
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_ZPBLD_Z002)
-            .NotEmpty().WithMessage("ui.text.text1f26d9fe.required")
+            .NotEmpty().WithMessage("ui.text.materialcannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_ZPBLD_Z003)
@@ -51,7 +51,7 @@ public sealed class TaktPpSapManhourCreateValidator : AbstractValidator<TaktPpSa
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }
 
@@ -66,11 +66,11 @@ public sealed class TaktPpSapManhourUpdateValidator : AbstractValidator<TaktPpSa
     public TaktPpSapManhourUpdateValidator()
     {
         RuleFor(x => x.D_SAP_ZPBLD_Z001)
-            .NotEmpty().WithMessage("ui.text.text6f1c1817.required")
+            .NotEmpty().WithMessage("ui.text.plantcannotbeempty.required")
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_ZPBLD_Z002)
-            .NotEmpty().WithMessage("ui.text.text1f26d9fe.required")
+            .NotEmpty().WithMessage("ui.text.materialcannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_ZPBLD_Z003)
@@ -90,7 +90,7 @@ public sealed class TaktPpSapManhourUpdateValidator : AbstractValidator<TaktPpSa
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
         RuleFor(x => x.Guid)
             .NotEmpty().WithMessage("ui.text.guid.message");
     }
@@ -107,11 +107,11 @@ public sealed class TaktPpSapManhourImportValidator : AbstractValidator<TaktPpSa
     public TaktPpSapManhourImportValidator()
     {
         RuleFor(x => x.D_SAP_ZPBLD_Z001)
-            .NotEmpty().WithMessage("ui.text.text6f1c1817.required")
+            .NotEmpty().WithMessage("ui.text.plantcannotbeempty.required")
             .MaximumLength(4).WithMessage("ui.text.n43.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.factorycontainsspecialcharactersplea.invalid");
         RuleFor(x => x.D_SAP_ZPBLD_Z002)
-            .NotEmpty().WithMessage("ui.text.text1f26d9fe.required")
+            .NotEmpty().WithMessage("ui.text.materialcannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_ZPBLD_Z003)
@@ -131,6 +131,6 @@ public sealed class TaktPpSapManhourImportValidator : AbstractValidator<TaktPpSa
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }

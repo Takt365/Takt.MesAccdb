@@ -199,7 +199,7 @@ public sealed class TaktDbContext : ITaktDbContext, IDisposable
     }
 
     /// <summary>
-    /// 按 SeedData 开关写入缺失的角色、用户、角色用户、权限、角色菜单、语言与翻译。
+    /// 按 SeedData 开关写入或更新角色、用户、角色用户、权限、角色菜单、语言与翻译。
     /// </summary>
     /// <param name="enabled">
     /// 是否写入种子；对应 Database:SeedData。

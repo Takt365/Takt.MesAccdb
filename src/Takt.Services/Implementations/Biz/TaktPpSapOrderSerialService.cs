@@ -124,7 +124,7 @@ public sealed class TaktPpSapOrderSerialService : ITaktPpSapOrderSerialService
     {
         TaktDtoValidator.EnsureValid(dto);
         var entity = await _ppSapOrderSerialRepository.GetByIdAsync(dto.Guid).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("ui.text.text3cc4645e.message");
+            ?? throw new InvalidOperationException("ui.text.recorddoesnotexist.message");
         dto.Adapt(entity);
         await _ppSapOrderSerialRepository.UpdateAsync(entity).ConfigureAwait(false);
         return entity.Adapt<TaktPpSapOrderSerialDto>();

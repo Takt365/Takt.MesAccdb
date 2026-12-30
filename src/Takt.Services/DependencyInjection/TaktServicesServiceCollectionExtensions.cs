@@ -56,7 +56,7 @@ public static class TaktServicesServiceCollectionExtensions
         services.AddSingleton<ITaktRbacService, TaktRbacService>();
         services.AddSingleton<TaktAccdbMenuService>();
         services.AddSingleton<ITaktAccdbMenuService>(sp => sp.GetRequiredService<TaktAccdbMenuService>());
-        services.AddSingleton<ITaktAccdbLanguageService, TaktAccdbLanguageService>();
+        services.AddSingleton<ITaktAccdbCultureService, TaktAccdbCultureService>();
         services.AddSingleton<ITaktAccdbTranslationService, TaktAccdbTranslationService>();
         services.AddSingleton<TaktMesAccdbImportService>();
         services.AddSingleton<ITaktMesAccdbDownloadService, TaktMesAccdbDownloadService>();

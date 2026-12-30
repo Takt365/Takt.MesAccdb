@@ -27,9 +27,9 @@ public sealed class TaktPpSapEcnCreateValidator : AbstractValidator<TaktPpSapEcn
     public TaktPpSapEcnCreateValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_Z001)
-            .NotEmpty().WithMessage("ui.text.text22ccecde.required")
+            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z002)
             .MaximumLength(40).WithMessage("ui.text.n4010.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modelcontainsspecialcharactersplease.invalid");
@@ -50,7 +50,7 @@ public sealed class TaktPpSapEcnCreateValidator : AbstractValidator<TaktPpSapEcn
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.tcjdependencycontainsspecialcharacte.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z008)
             .MaximumLength(20).WithMessage("ui.text.n205.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnmeetingcontainsspecialcharactersp.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnmeetingcontainsspecialcharactersp.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z009)
             .MaximumLength(10).WithMessage("ui.text.pp10.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ppnumbercontainsspecialcharactersple.invalid");
@@ -113,7 +113,7 @@ public sealed class TaktPpSapEcnCreateValidator : AbstractValidator<TaktPpSapEcn
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }
 
@@ -128,9 +128,9 @@ public sealed class TaktPpSapEcnUpdateValidator : AbstractValidator<TaktPpSapEcn
     public TaktPpSapEcnUpdateValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_Z001)
-            .NotEmpty().WithMessage("ui.text.text22ccecde.required")
+            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z002)
             .MaximumLength(40).WithMessage("ui.text.n4010.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modelcontainsspecialcharactersplease.invalid");
@@ -151,7 +151,7 @@ public sealed class TaktPpSapEcnUpdateValidator : AbstractValidator<TaktPpSapEcn
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.tcjdependencycontainsspecialcharacte.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z008)
             .MaximumLength(20).WithMessage("ui.text.n205.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnmeetingcontainsspecialcharactersp.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnmeetingcontainsspecialcharactersp.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z009)
             .MaximumLength(10).WithMessage("ui.text.pp10.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ppnumbercontainsspecialcharactersple.invalid");
@@ -214,7 +214,7 @@ public sealed class TaktPpSapEcnUpdateValidator : AbstractValidator<TaktPpSapEcn
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
         RuleFor(x => x.Guid)
             .NotEmpty().WithMessage("ui.text.guid.message");
     }
@@ -231,9 +231,9 @@ public sealed class TaktPpSapEcnImportValidator : AbstractValidator<TaktPpSapEcn
     public TaktPpSapEcnImportValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_Z001)
-            .NotEmpty().WithMessage("ui.text.text22ccecde.required")
+            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z002)
             .MaximumLength(40).WithMessage("ui.text.n4010.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.modelcontainsspecialcharactersplease.invalid");
@@ -254,7 +254,7 @@ public sealed class TaktPpSapEcnImportValidator : AbstractValidator<TaktPpSapEcn
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.tcjdependencycontainsspecialcharacte.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z008)
             .MaximumLength(20).WithMessage("ui.text.n205.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnmeetingcontainsspecialcharactersp.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnmeetingcontainsspecialcharactersp.invalid");
         RuleFor(x => x.D_SAP_ZPABD_Z009)
             .MaximumLength(10).WithMessage("ui.text.pp10.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ppnumbercontainsspecialcharactersple.invalid");
@@ -317,6 +317,6 @@ public sealed class TaktPpSapEcnImportValidator : AbstractValidator<TaktPpSapEcn
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }

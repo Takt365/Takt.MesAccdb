@@ -27,7 +27,7 @@ public sealed class TaktPpSapModelDestCreateValidator : AbstractValidator<TaktPp
     public TaktPpSapModelDestCreateValidator()
     {
         RuleFor(x => x.D_SAP_DEST_Z001)
-            .NotEmpty().WithMessage("ui.text.text1f26d9fe.required")
+            .NotEmpty().WithMessage("ui.text.materialcannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_DEST_Z002)
@@ -41,7 +41,7 @@ public sealed class TaktPpSapModelDestCreateValidator : AbstractValidator<TaktPp
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }
 
@@ -56,7 +56,7 @@ public sealed class TaktPpSapModelDestUpdateValidator : AbstractValidator<TaktPp
     public TaktPpSapModelDestUpdateValidator()
     {
         RuleFor(x => x.D_SAP_DEST_Z001)
-            .NotEmpty().WithMessage("ui.text.text1f26d9fe.required")
+            .NotEmpty().WithMessage("ui.text.materialcannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_DEST_Z002)
@@ -70,7 +70,7 @@ public sealed class TaktPpSapModelDestUpdateValidator : AbstractValidator<TaktPp
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
         RuleFor(x => x.Guid)
             .NotEmpty().WithMessage("ui.text.guid.message");
     }
@@ -87,7 +87,7 @@ public sealed class TaktPpSapModelDestImportValidator : AbstractValidator<TaktPp
     public TaktPpSapModelDestImportValidator()
     {
         RuleFor(x => x.D_SAP_DEST_Z001)
-            .NotEmpty().WithMessage("ui.text.text1f26d9fe.required")
+            .NotEmpty().WithMessage("ui.text.materialcannotbeempty.required")
             .MaximumLength(20).WithMessage("ui.text.n207.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.materialcontainsspecialcharactersple.invalid");
         RuleFor(x => x.D_SAP_DEST_Z002)
@@ -101,6 +101,6 @@ public sealed class TaktPpSapModelDestImportValidator : AbstractValidator<TaktPp
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }

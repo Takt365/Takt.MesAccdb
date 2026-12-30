@@ -87,6 +87,11 @@ public sealed class TaktAccdbUserDto
     public string Avatar { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -101,11 +106,6 @@ public sealed class TaktAccdbUserDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。
@@ -167,6 +167,30 @@ public sealed class TaktAccdbUserDto
     /// 备注说明。最长 500 个字符，可空。
     /// </remarks>
     public string? Remark { get; set; }
+    /// <summary>
+    /// 创建 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 CreatedBy。nvarchar(200)，不可空。
+    /// </remarks>
+    public string CreatedIpAddr { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 更新 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 UpdatedBy。nvarchar(200)，可空。
+    /// </remarks>
+    public string? UpdatedIpAddr { get; set; }
+
+    /// <summary>
+    /// 删除 IP 地址。
+    /// </summary>
+    /// <remarks>
+    /// 紧跟 DeletedBy。软删除时写入操作 IP；未删除时为空。
+    /// </remarks>
+    public string? DeletedIpAddr { get; set; }
+
 }
 
 /// <summary>
@@ -231,6 +255,11 @@ public sealed class TaktAccdbUserQueryDto : TaktPagedQuery
     public string Avatar { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int? SortOrder { get; set; }
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -245,11 +274,6 @@ public sealed class TaktAccdbUserQueryDto : TaktPagedQuery
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int? IsEnabled { get; set; }
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int? SortOrder { get; set; }
 
     /// <summary>
     /// 创建人。
@@ -402,6 +426,11 @@ public class TaktAccdbUserCreateDto
     public string Avatar { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -416,11 +445,6 @@ public class TaktAccdbUserCreateDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。
@@ -523,6 +547,11 @@ public sealed class TaktAccdbUserImportDto
     public string Avatar { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -537,11 +566,6 @@ public sealed class TaktAccdbUserImportDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。
@@ -636,6 +660,11 @@ public sealed class TaktAccdbUserExportDto
     public string Avatar { get; set; } = string.Empty;
 
     /// <summary>
+    /// 排序号。
+    /// </summary>
+    public int SortOrder { get; set; } = 0;
+
+    /// <summary>
     /// 是否内置。
     /// </summary>
     /// <remarks>
@@ -650,11 +679,6 @@ public sealed class TaktAccdbUserExportDto
     /// 1=是否启用，0=停用。
     /// </remarks>
     public int IsEnabled { get; set; } = 1;
-
-    /// <summary>
-    /// 排序号。
-    /// </summary>
-    public int SortOrder { get; set; } = 0;
 
     /// <summary>
     /// 创建人。

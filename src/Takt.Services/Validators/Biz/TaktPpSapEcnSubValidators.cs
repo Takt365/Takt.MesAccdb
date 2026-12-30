@@ -27,9 +27,9 @@ public sealed class TaktPpSapEcnSubCreateValidator : AbstractValidator<TaktPpSap
     public TaktPpSapEcnSubCreateValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_S001)
-            .NotEmpty().WithMessage("ui.text.text22ccecde.required")
+            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_S002)
             .MaximumLength(20).WithMessage("ui.text.n2012.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.mainmaterialcontainsspecialcharacter.invalid");
@@ -77,7 +77,7 @@ public sealed class TaktPpSapEcnSubCreateValidator : AbstractValidator<TaktPpSap
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }
 
@@ -92,9 +92,9 @@ public sealed class TaktPpSapEcnSubUpdateValidator : AbstractValidator<TaktPpSap
     public TaktPpSapEcnSubUpdateValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_S001)
-            .NotEmpty().WithMessage("ui.text.text22ccecde.required")
+            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_S002)
             .MaximumLength(20).WithMessage("ui.text.n2012.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.mainmaterialcontainsspecialcharacter.invalid");
@@ -142,7 +142,7 @@ public sealed class TaktPpSapEcnSubUpdateValidator : AbstractValidator<TaktPpSap
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
         RuleFor(x => x.Guid)
             .NotEmpty().WithMessage("ui.text.guid.message");
     }
@@ -159,9 +159,9 @@ public sealed class TaktPpSapEcnSubImportValidator : AbstractValidator<TaktPpSap
     public TaktPpSapEcnSubImportValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_S001)
-            .NotEmpty().WithMessage("ui.text.text22ccecde.required")
+            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_S002)
             .MaximumLength(20).WithMessage("ui.text.n2012.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.mainmaterialcontainsspecialcharacter.invalid");
@@ -209,6 +209,6 @@ public sealed class TaktPpSapEcnSubImportValidator : AbstractValidator<TaktPpSap
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.remarkscontainsspecialcharactersplea.invalid");
         RuleFor(x => x.Creator)
             .MaximumLength(50).WithMessage("ui.text.n504.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.textaa5474a.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.createdbycontainsspecialcharactersplease.invalid");
     }
 }

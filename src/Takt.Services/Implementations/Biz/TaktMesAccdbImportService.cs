@@ -48,8 +48,8 @@ public sealed partial class TaktMesAccdbImportService
     private readonly TaktDbOptions _dbOptions;
 
     private readonly ITaktDbContext _dbContext;
-    private readonly ITaktRepository<TaktPpSapEcn> _ecnRepository;
-    private readonly ITaktRepository<TaktPpSapEcnSub> _ecnSubRepository;
+    private readonly ITaktRepository<TaktPpSapEcn> _EcnRepository;
+    private readonly ITaktRepository<TaktPpSapEcnSub> _EcnSubRepository;
     private readonly ITaktRepository<TaktPpSapOrders> _ordersRepository;
     private readonly ITaktRepository<TaktPpSapOrderSerial> _orderSerialRepository;
     private readonly ITaktRepository<TaktPpSapManhour> _manhourRepository;
@@ -77,10 +77,10 @@ public sealed partial class TaktMesAccdbImportService
     /// <param name="mail">
     /// 邮件客户端。
     /// </param>
-    /// <param name="ecnRepository">
+    /// <param name="EcnRepository">
     /// 通用实体仓储。
     /// </param>
-    /// <param name="ecnSubRepository">
+    /// <param name="EcnSubRepository">
     /// 通用实体仓储。
     /// </param>
     /// <param name="ordersRepository">
@@ -98,12 +98,12 @@ public sealed partial class TaktMesAccdbImportService
     /// <param name="modelDestRepository">
     /// 通用实体仓储。
     /// </param>
-    public TaktMesAccdbImportService(TaktDbOptions dbOptions, ITaktDbContext dbContext, TaktRuntimeSettings runtime, ITaktHostInfoService hostInfoService, ITaktMailClient mail, ITaktRepository<TaktPpSapEcn> ecnRepository, ITaktRepository<TaktPpSapEcnSub> ecnSubRepository, ITaktRepository<TaktPpSapOrders> ordersRepository, ITaktRepository<TaktPpSapOrderSerial> orderSerialRepository, ITaktRepository<TaktPpSapManhour> manhourRepository, ITaktRepository<TaktPpSapMaterial> materialRepository, ITaktRepository<TaktPpSapModelDest> modelDestRepository)
+    public TaktMesAccdbImportService(TaktDbOptions dbOptions, ITaktDbContext dbContext, TaktRuntimeSettings runtime, ITaktHostInfoService hostInfoService, ITaktMailClient mail, ITaktRepository<TaktPpSapEcn> EcnRepository, ITaktRepository<TaktPpSapEcnSub> EcnSubRepository, ITaktRepository<TaktPpSapOrders> ordersRepository, ITaktRepository<TaktPpSapOrderSerial> orderSerialRepository, ITaktRepository<TaktPpSapManhour> manhourRepository, ITaktRepository<TaktPpSapMaterial> materialRepository, ITaktRepository<TaktPpSapModelDest> modelDestRepository)
     {
         _dbOptions = dbOptions;
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-        _ecnRepository = ecnRepository ?? throw new ArgumentNullException(nameof(ecnRepository));
-        _ecnSubRepository = ecnSubRepository ?? throw new ArgumentNullException(nameof(ecnSubRepository));
+        _EcnRepository = EcnRepository ?? throw new ArgumentNullException(nameof(EcnRepository));
+        _EcnSubRepository = EcnSubRepository ?? throw new ArgumentNullException(nameof(EcnSubRepository));
         _ordersRepository = ordersRepository ?? throw new ArgumentNullException(nameof(ordersRepository));
         _orderSerialRepository = orderSerialRepository ?? throw new ArgumentNullException(nameof(orderSerialRepository));
         _manhourRepository = manhourRepository ?? throw new ArgumentNullException(nameof(manhourRepository));
@@ -140,8 +140,8 @@ public sealed partial class TaktMesAccdbImportService
         var updated = 0;
         var h100Inserted = 0;
         var h100Updated = 0;
-        var ecnNotices = new List<string>();
-        _ecnRepository.BeginTran();
+        var EcnNotices = new List<string>();
+        _EcnRepository.BeginTran();
         try
         {
             if (kind == AccdbKind.Material)
@@ -152,7 +152,7 @@ public sealed partial class TaktMesAccdbImportService
             {
                 (inserted, updated) = kind switch
                 {
-                    AccdbKind.Header => UpsertHeaders(table, now, op, ecnNotices),
+                    AccdbKind.Header => UpsertHeaders(table, now, op, EcnNotices),
                     AccdbKind.Line => UpsertLines(table, now, op),
                     AccdbKind.Orders => UpsertOrders(table, now, op),
                     AccdbKind.Serial => UpsertSerials(table, now, op),
@@ -164,11 +164,11 @@ public sealed partial class TaktMesAccdbImportService
                 };
             }
 
-            _ecnRepository.CommitTran();
+            _EcnRepository.CommitTran();
         }
         catch
         {
-            _ecnRepository.RollbackTran();
+            _EcnRepository.RollbackTran();
             throw;
         }
 
@@ -180,7 +180,7 @@ public sealed partial class TaktMesAccdbImportService
 
         var target = TargetOf(kind);
         var warning = string.Empty;
-        foreach (var codes in ecnNotices)
+        foreach (var codes in EcnNotices)
         {
             var note = _mail.SendNewEcn(codes);
             if (!TaktStringHelper.IsNullOrWhiteSpace(note))
@@ -211,13 +211,13 @@ public sealed partial class TaktMesAccdbImportService
     /// <param name="op">
     /// 操作人，截断到 50 字符。
     /// </param>
-    /// <param name="ecnNotices">
+    /// <param name="EcnNotices">
     /// 新增设变号通知内容。
     /// </param>
     /// <returns>
     /// 新增行数与更新行数。
     /// </returns>
-    private (int Inserted, int Updated) UpsertHeaders(DataTable table, DateTime now, string op, List<string> ecnNotices)
+    private (int Inserted, int Updated) UpsertHeaders(DataTable table, DateTime now, string op, List<string> EcnNotices)
     {
         RequireColumns(table, HeaderLengths.Length, "ec.accdb");
         var inserted = 0;
@@ -231,7 +231,7 @@ public sealed partial class TaktMesAccdbImportService
                 continue;
 
             seen += code + ";";
-            var matches = _ecnRepository.GetListAsync(x => x.D_SAP_ZPABD_Z001 == code, true).GetAwaiter().GetResult();
+            var matches = _EcnRepository.GetListAsync(x => x.D_SAP_ZPABD_Z001 == code, true).GetAwaiter().GetResult();
             if (matches.Count == 0)
             {
                 var entity = new TaktPpSapEcn
@@ -245,8 +245,8 @@ public sealed partial class TaktMesAccdbImportService
                 };
                 ApplyHeader(entity, cells);
                 TaktDtoValidator.EnsureEntityValid<TaktPpSapEcnImportDto>(entity);
-                _ecnRepository.CreateAsync(entity).GetAwaiter().GetResult();
-                ecnNotices.Add(seen);
+                _EcnRepository.CreateAsync(entity).GetAwaiter().GetResult();
+                EcnNotices.Add(seen);
                 inserted++;
                 continue;
             }
@@ -258,7 +258,7 @@ public sealed partial class TaktMesAccdbImportService
                 item.Modifier = op;
                 item.ModifyTime = now;
                 TaktDtoValidator.EnsureEntityValid<TaktPpSapEcnImportDto>(item);
-                _ecnRepository.UpdateAsync(item).GetAwaiter().GetResult();
+                _EcnRepository.UpdateAsync(item).GetAwaiter().GetResult();
             }
 
             updated++;
@@ -300,7 +300,7 @@ public sealed partial class TaktMesAccdbImportService
             if (code.Length == 0)
                 continue;
 
-            var matches = _ecnSubRepository.GetListAsync(x =>
+            var matches = _EcnSubRepository.GetListAsync(x =>
                     x.D_SAP_ZPABD_S001 == code
                     && x.D_SAP_ZPABD_S002 == root
                     && x.D_SAP_ZPABD_S003 == parent
@@ -322,7 +322,7 @@ public sealed partial class TaktMesAccdbImportService
                 };
                 ApplyLine(entity, row);
                 TaktDtoValidator.EnsureEntityValid<TaktPpSapEcnSubImportDto>(entity);
-                _ecnSubRepository.CreateAsync(entity).GetAwaiter().GetResult();
+                _EcnSubRepository.CreateAsync(entity).GetAwaiter().GetResult();
                 inserted++;
                 continue;
             }
@@ -334,7 +334,7 @@ public sealed partial class TaktMesAccdbImportService
                 item.Modifier = op;
                 item.ModifyTime = now;
                 TaktDtoValidator.EnsureEntityValid<TaktPpSapEcnSubImportDto>(item);
-                _ecnSubRepository.UpdateAsync(item).GetAwaiter().GetResult();
+                _EcnSubRepository.UpdateAsync(item).GetAwaiter().GetResult();
             }
 
             updated++;
@@ -412,7 +412,7 @@ public sealed partial class TaktMesAccdbImportService
         if (fileName.Equals("model.accdb", StringComparison.OrdinalIgnoreCase))
             return AccdbKind.Model;
         throw new InvalidOperationException(TaktUiRuntime.Fill(
-            "ui.text.filenottobeuploadedfilenamecanhandleitemb3e2b9.message",
+            "ui.text.filenottobeuploadedcanhandleitemaccdbeca.message",
             ("fileName", fileName)));
     }
 
@@ -522,7 +522,7 @@ public sealed partial class TaktMesAccdbImportService
 
         var names = string.Join(", ", table.Columns.Cast<DataColumn>().Select(x => x.ColumnName));
         throw new InvalidOperationException(TaktUiRuntime.Fill(
-            "ui.text.thenumberoffilenamecolumnsistablecolumns8f2991.message",
+            "ui.text.thenumberofcolumnsisandthetargettablereq.message",
             ("fileName", fileName),
             ("table.Columns.Count", table.Columns.Count.ToString()),
             ("expected", expected.ToString()),
