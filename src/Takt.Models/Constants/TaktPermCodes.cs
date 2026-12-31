@@ -158,17 +158,25 @@ public static class TaktPermCodes
     public const string MenuLog = "dir:mesaccdb:log:list";
 
     /// <summary>
+    /// 登录日志菜单。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：menu:mesaccdb:loglogin:list。
+    /// </remarks>
+    public const string MenuLogLogin = "menu:mesaccdb:loglogin:list";
+
+    /// <summary>
     /// 操作日志。
     /// </summary>
     public const string MenuLogOper = "menu:mesaccdb:logoper:list";
 
     /// <summary>
-    /// 处理日志。
+    /// 文件日志。
     /// </summary>
-    public const string MenuLogProcess = "menu:mesaccdb:logprocess:list";
+    public const string MenuLogFile = "menu:mesaccdb:logfile:list";
 
     /// <summary>
-    /// 运行日志。
+    /// 执行日志。
     /// </summary>
     public const string MenuLogRun = "menu:mesaccdb:logrun:list";
 
@@ -609,6 +617,46 @@ public static class TaktPermCodes
     public const string ActionTranslationExport = "btn:mesaccdb:translation:export";
 
     /// <summary>
+    /// 查询登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:loglogin:query。
+    /// </remarks>
+    public const string ActionLogLoginQuery = "btn:mesaccdb:loglogin:query";
+
+    /// <summary>
+    /// 重置登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:loglogin:reset。
+    /// </remarks>
+    public const string ActionLogLoginReset = "btn:mesaccdb:loglogin:reset";
+
+    /// <summary>
+    /// 刷新登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:loglogin:reload。
+    /// </remarks>
+    public const string ActionLogLoginReload = "btn:mesaccdb:loglogin:reload";
+
+    /// <summary>
+    /// 导出登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:loglogin:export。
+    /// </remarks>
+    public const string ActionLogLoginExport = "btn:mesaccdb:loglogin:export";
+
+    /// <summary>
+    /// 删除登录日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:loglogin:delete。
+    /// </remarks>
+    public const string ActionLogLoginDelete = "btn:mesaccdb:loglogin:delete";
+
+    /// <summary>
     /// 操作日志查询。
     /// </summary>
     public const string ActionLogOperQuery = "btn:mesaccdb:logoper:query";
@@ -629,44 +677,68 @@ public static class TaktPermCodes
     public const string ActionLogOperExport = "btn:mesaccdb:logoper:export";
 
     /// <summary>
-    /// 处理日志查询。
+    /// 删除操作日志。
     /// </summary>
-    public const string ActionLogProcessQuery = "btn:mesaccdb:logprocess:query";
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:logoper:delete。
+    /// </remarks>
+    public const string ActionLogOperDelete = "btn:mesaccdb:logoper:delete";
 
     /// <summary>
-    /// 处理日志重置。
+    /// 文件日志查询。
     /// </summary>
-    public const string ActionLogProcessReset = "btn:mesaccdb:logprocess:reset";
+    public const string ActionLogFileQuery = "btn:mesaccdb:logfile:query";
 
     /// <summary>
-    /// 处理日志刷新。
+    /// 文件日志重置。
     /// </summary>
-    public const string ActionLogProcessReload = "btn:mesaccdb:logprocess:reload";
+    public const string ActionLogFileReset = "btn:mesaccdb:logfile:reset";
 
     /// <summary>
-    /// 处理日志导出。
+    /// 文件日志刷新。
     /// </summary>
-    public const string ActionLogProcessExport = "btn:mesaccdb:logprocess:export";
+    public const string ActionLogFileReload = "btn:mesaccdb:logfile:reload";
 
     /// <summary>
-    /// 运行日志查询。
+    /// 文件日志导出。
+    /// </summary>
+    public const string ActionLogFileExport = "btn:mesaccdb:logfile:export";
+
+    /// <summary>
+    /// 删除文件日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:logfile:delete。
+    /// </remarks>
+    public const string ActionLogFileDelete = "btn:mesaccdb:logfile:delete";
+
+    /// <summary>
+    /// 执行日志查询。
     /// </summary>
     public const string ActionLogRunQuery = "btn:mesaccdb:logrun:query";
 
     /// <summary>
-    /// 运行日志重置。
+    /// 执行日志重置。
     /// </summary>
     public const string ActionLogRunReset = "btn:mesaccdb:logrun:reset";
 
     /// <summary>
-    /// 运行日志刷新。
+    /// 执行日志刷新。
     /// </summary>
     public const string ActionLogRunReload = "btn:mesaccdb:logrun:reload";
 
     /// <summary>
-    /// 运行日志导出。
+    /// 执行日志导出。
     /// </summary>
     public const string ActionLogRunExport = "btn:mesaccdb:logrun:export";
+
+    /// <summary>
+    /// 删除执行日志。
+    /// </summary>
+    /// <remarks>
+    /// 权限码：btn:mesaccdb:logrun:delete。
+    /// </remarks>
+    public const string ActionLogRunDelete = "btn:mesaccdb:logrun:delete";
 
     /// <summary>
     /// 重置执行日志查询。
@@ -710,9 +782,10 @@ public static class TaktPermCodes
         "Dirs" => MenuDirs,
         "System" => MenuSystem,
         "Log" => MenuLog,
+        "LoginLog" => MenuLogLogin,
         "OperLog" => MenuLogOper,
-        "ProcessLog" => MenuLogProcess,
-        "RuntimeLog" => MenuLogRun,
+        "FileLog" => MenuLogFile,
+        "RunLog" => MenuLogRun,
         "Schedule" => MenuSchedule,
         "Perm" => MenuPerm,
         "User" => MenuUser,

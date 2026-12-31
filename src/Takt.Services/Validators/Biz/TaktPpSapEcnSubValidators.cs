@@ -27,9 +27,9 @@ public sealed class TaktPpSapEcnSubCreateValidator : AbstractValidator<TaktPpSap
     public TaktPpSapEcnSubCreateValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_S001)
-            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
+            .NotEmpty().WithMessage("ui.text.ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_S002)
             .MaximumLength(20).WithMessage("ui.text.n2012.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.mainmaterialcontainsspecialcharacter.invalid");
@@ -92,9 +92,9 @@ public sealed class TaktPpSapEcnSubUpdateValidator : AbstractValidator<TaktPpSap
     public TaktPpSapEcnSubUpdateValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_S001)
-            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
+            .NotEmpty().WithMessage("ui.text.ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_S002)
             .MaximumLength(20).WithMessage("ui.text.n2012.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.mainmaterialcontainsspecialcharacter.invalid");
@@ -159,9 +159,9 @@ public sealed class TaktPpSapEcnSubImportValidator : AbstractValidator<TaktPpSap
     public TaktPpSapEcnSubImportValidator()
     {
         RuleFor(x => x.D_SAP_ZPABD_S001)
-            .NotEmpty().WithMessage("ui.text.Ecnnumbercannotbeempty.required")
+            .NotEmpty().WithMessage("ui.text.ecnnumbercannotbeempty.required")
             .MaximumLength(6).WithMessage("ui.text.n6.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.Ecnnumbercontainsspecialcharacterspl.invalid");
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.ecnnumbercontainsspecialcharacterspl.invalid");
         RuleFor(x => x.D_SAP_ZPABD_S002)
             .MaximumLength(20).WithMessage("ui.text.n2012.invalid")
             .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.mainmaterialcontainsspecialcharacter.invalid");

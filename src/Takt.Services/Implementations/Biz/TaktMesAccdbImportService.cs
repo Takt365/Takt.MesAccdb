@@ -46,8 +46,6 @@ public sealed partial class TaktMesAccdbImportService
     ];
 
     private readonly TaktDbOptions _dbOptions;
-
-    private readonly ITaktDbContext _dbContext;
     private readonly ITaktRepository<TaktPpSapEcn> _EcnRepository;
     private readonly ITaktRepository<TaktPpSapEcnSub> _EcnSubRepository;
     private readonly ITaktRepository<TaktPpSapOrders> _ordersRepository;
@@ -64,9 +62,6 @@ public sealed partial class TaktMesAccdbImportService
     /// </summary>
     /// <param name="dbOptions">
     /// 数据库配置。
-    /// </param>
-    /// <param name="dbContext">
-    /// 全局唯一数据上下文。
     /// </param>
     /// <param name="runtime">
     /// 运行配置。
@@ -98,10 +93,9 @@ public sealed partial class TaktMesAccdbImportService
     /// <param name="modelDestRepository">
     /// 通用实体仓储。
     /// </param>
-    public TaktMesAccdbImportService(TaktDbOptions dbOptions, ITaktDbContext dbContext, TaktRuntimeSettings runtime, ITaktHostInfoService hostInfoService, ITaktMailClient mail, ITaktRepository<TaktPpSapEcn> EcnRepository, ITaktRepository<TaktPpSapEcnSub> EcnSubRepository, ITaktRepository<TaktPpSapOrders> ordersRepository, ITaktRepository<TaktPpSapOrderSerial> orderSerialRepository, ITaktRepository<TaktPpSapManhour> manhourRepository, ITaktRepository<TaktPpSapMaterial> materialRepository, ITaktRepository<TaktPpSapModelDest> modelDestRepository)
+    public TaktMesAccdbImportService(TaktDbOptions dbOptions, TaktRuntimeSettings runtime, ITaktHostInfoService hostInfoService, ITaktMailClient mail, ITaktRepository<TaktPpSapEcn> EcnRepository, ITaktRepository<TaktPpSapEcnSub> EcnSubRepository, ITaktRepository<TaktPpSapOrders> ordersRepository, ITaktRepository<TaktPpSapOrderSerial> orderSerialRepository, ITaktRepository<TaktPpSapManhour> manhourRepository, ITaktRepository<TaktPpSapMaterial> materialRepository, ITaktRepository<TaktPpSapModelDest> modelDestRepository)
     {
         _dbOptions = dbOptions;
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _EcnRepository = EcnRepository ?? throw new ArgumentNullException(nameof(EcnRepository));
         _EcnSubRepository = EcnSubRepository ?? throw new ArgumentNullException(nameof(EcnSubRepository));
         _ordersRepository = ordersRepository ?? throw new ArgumentNullException(nameof(ordersRepository));
@@ -132,7 +126,6 @@ public sealed partial class TaktMesAccdbImportService
             throw new InvalidOperationException("ui.text.thedatabaseconnectionstringcannotbeempty.required");
 
         var kind = KindOf(fileName);
-        _dbContext.InitDb(_dbOptions.InitDb);
         var now = DateTime.Now;
         var op = Fit(_hostInfoService.GetCurrent().UserDisplayName, 50);
 

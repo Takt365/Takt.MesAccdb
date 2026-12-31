@@ -108,7 +108,7 @@ public sealed class TaktAccdbRoleService : ITaktAccdbRoleService
         {
             TaktDtoValidator.EnsureValid(dto);
             _perm.CreateRole(dto.RoleCode, dto.RoleName, dto.IsEnabled);
-            StoreBaseFields(x => string.Equals(x.RoleCode, (dto.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto.ExtField, dto.Remark);
+            StoreFormFields(x => string.Equals(x.RoleCode, (dto.RoleCode ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase), dto);
             return FindByRoleCode(dto.RoleCode);
         });
 
@@ -126,7 +126,7 @@ public sealed class TaktAccdbRoleService : ITaktAccdbRoleService
         {
             TaktDtoValidator.EnsureValid(dto);
             _perm.SaveRole(dto.Id, dto.RoleName, dto.IsEnabled);
-            StoreBaseFields(x => x.Id == dto.Id, dto.ExtField, dto.Remark);
+            StoreFormFields(x => x.Id == dto.Id, dto);
             return (_accdbRoleRepository.GetByIdAsync(dto.Id).GetAwaiter().GetResult())?.Adapt<TaktAccdbRoleDto>() ?? throw new InvalidOperationException("ui.text.thecharacterdoesntexist.message");
         });
 
@@ -215,6 +215,30 @@ public sealed class TaktAccdbRoleService : ITaktAccdbRoleService
         var entity = _accdbRoleRepository.GetAllAsync().ConfigureAwait(false).GetAwaiter().GetResult().FirstOrDefault(x => string.Equals(x.RoleCode, code, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException("ui.text.roledoesnotexist.message" + code);
         return entity.Adapt<TaktAccdbRoleDto>();
+    }
+
+    /// <summary>
+    /// 写入新增、编辑窗体补充的字段。
+    /// </summary>
+    /// <param name="match">
+    /// 定位已保存行的条件。
+    /// </param>
+    /// <param name="dto">
+    /// 窗体提交的内容。
+    /// </param>
+    /// <remarks>
+    /// 排序号大于 0 时采用录入值，否则保留自动编号。
+    /// </remarks>
+    private void StoreFormFields(Func<TaktAccdbRole, bool> match, TaktAccdbRoleCreateDto dto)
+    {
+        var entity = _accdbRoleRepository.GetListAsync(x => true, true).GetAwaiter().GetResult().FirstOrDefault(match);
+        if (entity is null)
+            return;
+
+        if (dto.SortOrder > 0)
+            entity.SortOrder = dto.SortOrder;
+        entity.ApplyBaseFields(dto.ExtField, dto.Remark);
+        _accdbRoleRepository.UpdateAsync(entity).GetAwaiter().GetResult();
     }
 
     /// <summary>

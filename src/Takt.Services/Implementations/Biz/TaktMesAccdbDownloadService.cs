@@ -45,7 +45,6 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
     private readonly TaktMesAccdbImportService _import;
     private readonly TaktAccdbOptions _accdbOptions;
     private readonly TaktDbOptions _dbOptions;
-    private readonly ITaktDbContext _dbContext;
     private readonly ITaktRepository<TaktMesAccdbFileLog> _fileLogRepository;
     private readonly TaktRuntimeSettings _runtime;
     private readonly ITaktHostInfoService _hostInfoService;
@@ -82,9 +81,6 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
     /// <param name="dbOptions">
     /// 数据库选项。
     /// </param>
-    /// <param name="dbContext">
-    /// 全局唯一数据上下文。
-    /// </param>
     /// <param name="runtime">
     /// 运行时连接。
     /// </param>
@@ -105,7 +101,7 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
         ITaktAccdbReader reader,
         TaktMesAccdbImportService import,
         TaktAccdbOptions accdbOptions,
-        TaktDbOptions dbOptions, ITaktDbContext dbContext,
+        TaktDbOptions dbOptions,
         TaktRuntimeSettings runtime,
         ITaktHostInfoService hostInfoService,
         ITaktMailClient mail,
@@ -119,7 +115,6 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
         _import = import;
         _accdbOptions = accdbOptions;
         _dbOptions = dbOptions;
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _runtime = runtime;
         _hostInfoService = hostInfoService;
         _mail = mail;
@@ -958,9 +953,6 @@ public sealed class TaktMesAccdbDownloadService : ITaktMesAccdbDownloadService
         try
         {
             var host = _hostInfoService.GetCurrent();
-            var db = _dbContext;
-            db.InitDb(_dbOptions.InitDb);
-            db.EnsureLogTables();
             _fileLogRepository.CreateAsync(new TaktMesAccdbFileLog
             {
                 RemoteFileName = remoteFileName,

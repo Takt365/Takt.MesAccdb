@@ -35,7 +35,7 @@ public sealed class TaktAccdbUserRoleCreateValidator : AbstractValidator<TaktAcc
         RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.usercodecannotbeempty.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usercodespecialchars.invalid")
             .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usercodeformatisinvalid.invalid");
         RuleFor(x => x.RoleCode)
             .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
@@ -66,7 +66,7 @@ public sealed class TaktAccdbUserRoleUpdateValidator : AbstractValidator<TaktAcc
         RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.usercodecannotbeempty.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usercodespecialchars.invalid")
             .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usercodeformatisinvalid.invalid");
         RuleFor(x => x.RoleCode)
             .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")
@@ -99,7 +99,7 @@ public sealed class TaktAccdbUserRoleImportValidator : AbstractValidator<TaktAcc
         RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.usercodecannotbeempty.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usercodespecialchars.invalid")
             .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usercodeformatisinvalid.invalid");
         RuleFor(x => x.RoleCode)
             .NotEmpty().WithMessage("ui.text.rolecodecannotbeempty2.required")

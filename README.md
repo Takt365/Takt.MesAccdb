@@ -6,7 +6,7 @@
   <img src="src/Takt.Accdb/Assets/takt-accdb.png" alt="Mes Data" width="96" />
 </p>
 
-<p align="center"><strong>Calculate takt · Balance the line · Stabilize production</strong></p>
+<p align="center"><strong>Takt · Balance · Stability</strong></p>
 
 Download Access files from FTP, write them into the existing `Sap_Data` production tables, then move successful files to backup. The app does not create or alter business tables.
 

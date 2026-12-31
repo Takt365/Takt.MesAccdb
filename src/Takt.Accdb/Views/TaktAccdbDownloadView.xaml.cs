@@ -56,8 +56,8 @@ public sealed partial class TaktAccdbDownloadView : UserControl
             ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel = viewModel;
         DataContext = viewModel;
-        ViewModel.ExecutionLogs.PageItems.CollectionChanged -= OnExecutionLogsChanged;
-        ViewModel.ExecutionLogs.PageItems.CollectionChanged += OnExecutionLogsChanged;
+        ViewModel.RunLogs.PageItems.CollectionChanged -= OnRunLogsChanged;
+        ViewModel.RunLogs.PageItems.CollectionChanged += OnRunLogsChanged;
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         SyncScheduleButton();
     }
@@ -103,15 +103,15 @@ public sealed partial class TaktAccdbDownloadView : UserControl
     /// <param name="e">
     /// 集合变更。
     /// </param>
-    private void OnExecutionLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private void OnRunLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (ViewModel.ExecutionLogs.PageItems.Count == 0)
+        if (ViewModel.RunLogs.PageItems.Count == 0)
             return;
-        if (!CanScrollExecutionLog())
+        if (!CanScrollRunLog())
             return;
 
-        var item = ViewModel.ExecutionLogs.PageItems[^1];
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ScrollExecutionLogIntoView(item));
+        var item = ViewModel.RunLogs.PageItems[^1];
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ScrollRunLogIntoView(item));
     }
 
     /// <summary>
@@ -124,17 +124,17 @@ public sealed partial class TaktAccdbDownloadView : UserControl
     /// 集合刚 Reset 或刚追加时立刻 ScrollIntoView，DataGrid 行模板会抛出 Invalid row index。
     /// 延后到布局完成后再滚动，滚动失败只记调试日志，不影响手工执行。
     /// </remarks>
-    private void ScrollExecutionLogIntoView(string item)
+    private void ScrollRunLogIntoView(string item)
     {
         try
         {
-            if (!CanScrollExecutionLog())
+            if (!CanScrollRunLog())
                 return;
-            if (ViewModel.ExecutionLogs.PageItems.Count == 0)
+            if (ViewModel.RunLogs.PageItems.Count == 0)
                 return;
-            if (!ViewModel.ExecutionLogs.PageItems.Contains(item))
+            if (!ViewModel.RunLogs.PageItems.Contains(item))
                 return;
-            ucExecutionLogTable.Grid.ScrollIntoView(item, null);
+            ucRunLogTable.Grid.ScrollIntoView(item, null);
         }
         catch (Exception ex)
         {
@@ -152,11 +152,11 @@ public sealed partial class TaktAccdbDownloadView : UserControl
     /// 系统设置页测试 FTP 时，定时任务页处于折叠状态。
     /// 此时对零尺寸表格 ScrollIntoView 会触发 Measure 失败。
     /// </remarks>
-    private bool CanScrollExecutionLog()
+    private bool CanScrollRunLog()
     {
         if (Visibility != Visibility.Visible || !IsLoaded)
             return false;
-        var grid = ucExecutionLogTable.Grid;
+        var grid = ucRunLogTable.Grid;
         return grid is not null
             && grid.Visibility == Visibility.Visible
             && grid.IsLoaded
@@ -388,23 +388,19 @@ public sealed partial class TaktAccdbDownloadView : UserControl
         monthRow.Children.Add(monthDayBox);
         monthRow.Children.Add(dayLabel);
 
-        var recurHint = new TextBlock
-        {
-            Margin = new Thickness(56, 0, 0, 0),
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
-        };
+        var recurHint = new Border { Margin = new Thickness(56, 0, 0, 0) };
 
         void ApplyModeVisibility()
         {
             weekPanel.Visibility = modeButtons.SelectedIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
             monthRow.Visibility = modeButtons.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
-            recurHint.Text = modeButtons.SelectedIndex switch
+            recurHint.Child = TaktDialogLayout.CreateReminder(TaktLocalizer.T(modeButtons.SelectedIndex switch
             {
-                0 => "ui.text.executeonceatthespecifieddateandtime.message",
-                2 => "ui.text.executedontheselectedweekdayandstarttime.message",
-                3 => "ui.text.executedonthespecifieddateandstarttimeof.message",
-                _ => "ui.text.executeatstarttimeeverydaystartingfromstartdate.message"
-            };
+                0 => "ui.text.msgscheduleonce.message",
+                2 => "ui.text.msgscheduleweekly.message",
+                3 => "ui.text.msgschedulemonthly.message",
+                _ => "ui.text.msgscheduledaily.message"
+            }));
         }
 
         modeButtons.SelectionChanged += (_, _) => ApplyModeVisibility();
@@ -420,7 +416,7 @@ public sealed partial class TaktAccdbDownloadView : UserControl
         var commands = TaktDialogCommandBar.Create("ui.text.ok.message", "ui.text.ok.hint", "ui.text.cancel.label", TaktLocalizer.DiscardAndCloseHint("ui.text.scheduledtasks.menu"));
         var dialog = new ContentDialog
         {
-            Title = "ui.text.scheduledtasks.menu",
+            Title = "ui.text.dialogschedule.title",
             Content = TaktDialogCommandBar.Wrap(panel, commands),
             XamlRoot = XamlRoot
         };
@@ -511,17 +507,12 @@ public sealed partial class TaktAccdbDownloadView : UserControl
 
         var panel = new StackPanel { Spacing = 12, Width = 320 };
         panel.Children.Add(row);
-        panel.Children.Add(new TextBlock
-        {
-            Text = "ui.text.onlycompresstheselectedmonthandgeneratey.message",
-            TextWrapping = TextWrapping.WrapWholeWords,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
-        });
+        panel.Children.Add(TaktDialogLayout.CreateReminder(string.Join(Environment.NewLine, TaktLocalizer.T("ui.text.msgcompressselectedmonth.message"), TaktLocalizer.T("ui.text.msgcompressfilename.message"), TaktLocalizer.T("ui.text.msgcompressnooverwrite.message"), TaktLocalizer.T("ui.text.msgcompressexistingkept.message"))));
 
         var commands = TaktDialogCommandBar.Create("ui.text.compression.label", "ui.text.compression.hint", "ui.text.cancel.label", TaktLocalizer.DiscardAndCloseHint("ui.text.compression.label"));
         var dialog = new ContentDialog
         {
-            Title = "ui.text.manualcompression.message",
+            Title = "ui.text.dialogcompress.title",
             Content = TaktDialogCommandBar.Wrap(panel, commands),
             XamlRoot = XamlRoot
         };

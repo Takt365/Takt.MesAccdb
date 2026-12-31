@@ -79,7 +79,7 @@ public sealed partial class TaktPasswordManageView : UserControl
             var protectedText = TaktDbConnectionSecret.ProtectPassword(configured, pwdDatabase.Password);
             TaktAppSettingsConfig.SaveConnectionString(settings.DbType, protectedText);
             pwdDatabase.Password = string.Empty;
-            await dialogs.ShowInfoAsync("ui.text.databasepasswordupdated.success", "ui.text.restartafterdatabaseconfig.message");
+            await dialogs.ShowInfoAsync("ui.text.dialoginfo.title", "ui.text.dialogdbpasswordupdated.success", "ui.text.msgsettingsapplyafterrestart.message");
         }
         catch (Exception ex)
         {
@@ -161,16 +161,16 @@ public sealed partial class TaktPasswordManageView : UserControl
         {
             Demand(TaktPermCodes.ActionPasswordsEcnMail);
             if (TaktStringHelper.IsNullOrWhiteSpace(pwdEcnMail.Password))
-                throw new InvalidOperationException("ui.text.Ecnmailpassword.required");
+                throw new InvalidOperationException("ui.text.ecnmailpassword.required");
 
             var cipher = TaktDpapi.Protect(pwdEcnMail.Password);
             TaktXmlConfig.SavePasswordEncrypted(TaktXmlConfig.MailPath, "/Root/Ecn/Sender", cipher);
             pwdEcnMail.Password = string.Empty;
-            await dialogs.ShowInfoAsync("ui.text.Ecnmailpasswordupdated.success", "ui.text.Ecnmailpasswordupdated.success");
+            await dialogs.ShowInfoAsync("ui.text.ecnmailpasswordupdated.success", "ui.text.ecnmailpasswordupdated.success");
         }
         catch (Exception ex)
         {
-            await dialogs.ShowErrorAsync("ui.text.updateEcnmailpasswordfailed.error", ex.Message);
+            await dialogs.ShowErrorAsync("ui.text.updateecnmailpasswordfailed.error", ex.Message);
         }
     }
 

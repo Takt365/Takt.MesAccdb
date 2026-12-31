@@ -6,7 +6,7 @@
   <img src="src/Takt.Accdb/Assets/takt-accdb.png" alt="Mesデータ" width="96" />
 </p>
 
-<p align="center"><strong>タクトを算出 · バランスを調整 · 生産ラインを安定化</strong></p>
+<p align="center"><strong>タクト · バランス · 安定稼働</strong></p>
 
 FTP から Access ファイルをダウンロードし、`Sap_Data` の既存生産テーブルへ書き込み、成功後にバックアップへ移します。業務テーブルは作成も変更もしません。
 

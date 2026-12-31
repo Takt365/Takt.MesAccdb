@@ -89,7 +89,7 @@ public sealed class TaktBackupCompressJob
 
         try
         {
-            var result = _downloadService.CompressScheduled(_page.AppendExecutionLog);
+            var result = _downloadService.CompressScheduled(_page.AppendRunLog);
             if (result.Skipped)
             {
                 DeferBusy(result.Message.TrimEnd('。') + "ui.text.postpone.fragment"

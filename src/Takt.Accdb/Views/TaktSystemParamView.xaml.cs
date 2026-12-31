@@ -101,7 +101,7 @@ public sealed partial class TaktSystemParamView : UserControl
             var initDb = ReadYesNo(rdoInitDbYes, rdoInitDbNo);
             var seedData = ReadYesNo(rdoSeedDataYes, rdoSeedDataNo);
             TaktAppSettingsConfig.SaveDatabase(dbType, initDb, seedData);
-            await dialogs.ShowInfoAsync("ui.text.databaseconfigsaved.success", "ui.text.restartafterdatabaseconfig.message");
+            await dialogs.ShowInfoAsync("ui.text.dialoginfo.title", "ui.text.dialogconfigsaved.success", "ui.text.msgsettingsapplyafterrestart.message");
         }
         catch (Exception ex)
         {
@@ -221,6 +221,6 @@ public sealed partial class TaktSystemParamView : UserControl
             return true;
         if (noButton.IsChecked == true)
             return false;
-        throw new InvalidOperationException("请先选择是或否。");
+        throw new InvalidOperationException("ui.text.selectyesorno.required");
     }
 }

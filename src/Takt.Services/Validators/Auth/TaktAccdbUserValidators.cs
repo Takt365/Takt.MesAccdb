@@ -35,7 +35,7 @@ public sealed class TaktAccdbUserCreateValidator : AbstractValidator<TaktAccdbUs
         RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.usercodecannotbeempty.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usercodespecialchars.invalid")
             .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usercodeformatisinvalid.invalid");
         RuleFor(x => x.UserName)
             .NotEmpty().WithMessage("ui.text.displaynamecannotbeempty2.required")
@@ -91,7 +91,7 @@ public sealed class TaktAccdbUserUpdateValidator : AbstractValidator<TaktAccdbUs
         RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.usercodecannotbeempty.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usercodespecialchars.invalid")
             .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usercodeformatisinvalid.invalid");
         RuleFor(x => x.UserName)
             .NotEmpty().WithMessage("ui.text.displaynamecannotbeempty2.required")
@@ -149,7 +149,7 @@ public sealed class TaktAccdbUserImportValidator : AbstractValidator<TaktAccdbUs
         RuleFor(x => x.UserCode)
             .NotEmpty().WithMessage("ui.text.usercodecannotbeempty.required")
             .MaximumLength(100).WithMessage("ui.text.n1005.invalid")
-            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usernamecontainsspecialcharactersple.invalid")
+            .Must(value => !TaktXssGuard.HasDirtyData(value)).WithMessage("ui.text.usercodespecialchars.invalid")
             .Matches(TaktRegexHelper.UserNamePattern).WithMessage("ui.text.usercodeformatisinvalid.invalid");
         RuleFor(x => x.UserName)
             .NotEmpty().WithMessage("ui.text.displaynamecannotbeempty2.required")

@@ -140,7 +140,7 @@ public sealed class TaktAccdbDownloadJob
 
         try
         {
-            var result = _downloadService.Download(_page.AppendExecutionLog);
+            var result = _downloadService.Download(_page.AppendRunLog);
             if (result.Skipped)
             {
                 DeferBusy(
@@ -156,8 +156,8 @@ public sealed class TaktAccdbDownloadJob
             _operLogService.Write("download", nameof(TaktAccdbDownloadJob), JsonConvert.SerializeObject(TaskLog(), JsonOptions), JsonConvert.SerializeObject(summaries, JsonOptions), failed ? string.Join(Environment.NewLine, summaries.Where((_, i) => result.Files[i].Status == "ui.text.failed.error")) : string.Empty, !failed, (int)watch.ElapsedMilliseconds, true, _runtime.InitDb);
 
             result.Message += failed
-                ? "ui.text.operlogandfileloghavebeenwrittenseethelo.error"
-                : "ui.text.operlogandfileloghavebeenwritten.message";
+                ? "ui.text.operlogfilelogwritten.error"
+                : "ui.text.operlogfilelogwritten.message";
             _ui.Post(() =>
             {
                 _page.ShowScheduled(result);

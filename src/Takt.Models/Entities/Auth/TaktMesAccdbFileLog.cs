@@ -4,7 +4,7 @@
 // 文件名称：TaktMesAccdbFileLog.cs
 // 创建时间：2026-12-15
 // 创建人：Takt365(Cursor AI)
-// 功能描述：accdb 下载与本地备份日志，对应数据表 Takt_Wpf_MesAccdb_FileLog。
+// 功能描述：文件日志，对应数据表 Takt_Wpf_MesAccdb_FileLog。
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -19,14 +19,14 @@ using Takt.Models.Entities.Biz;
 namespace Takt.Models.Entities.Auth;
 
 /// <summary>
-/// accdb 下载与本地备份日志（MesAccdbFileLog）。
+/// 文件日志（MesAccdbFileLog）。
 /// </summary>
 /// <remarks>
 /// 表名：Takt_Wpf_MesAccdb_FileLog。
 /// 备份文件名取本表写入时的日期：yyyyMMdd_远程文件名。同名已存在时追加 _序号。
 /// InitDb 开启时与 Takt_Wpf_MesAccdb_OperLog、权限表、多语言表一起 CodeFirst。
 /// </remarks>
-[SugarTable("Takt_Wpf_MesAccdb_FileLog", "accdb备份日志")]
+[SugarTable("Takt_Wpf_MesAccdb_FileLog", "文件日志表")]
 public class TaktMesAccdbFileLog : TaktAuditEntityBase
 {
     /// <summary>

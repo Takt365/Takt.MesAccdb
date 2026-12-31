@@ -38,7 +38,6 @@ public sealed class TaktAccdbOperLogService : ITaktAccdbOperLogService
 {
     private readonly ITaktHostInfoService _hostInfoService;
     private readonly TaktDbOptions _dbOptions;
-    private readonly ITaktDbContext _dbContext;
 
     /// <summary>
     /// 构造函数。
@@ -52,15 +51,11 @@ public sealed class TaktAccdbOperLogService : ITaktAccdbOperLogService
     /// <param name="dbOptions">
     /// 数据库配置，含 Database:DbType。
     /// </param>
-    /// <param name="dbContext">
-    /// 全局唯一数据上下文。
-    /// </param>
-    public TaktAccdbOperLogService(ITaktRepository<TaktAccdbOperLog> repository, ITaktHostInfoService hostInfoService, TaktDbOptions dbOptions, ITaktDbContext dbContext)
+    public TaktAccdbOperLogService(ITaktRepository<TaktAccdbOperLog> repository, ITaktHostInfoService hostInfoService, TaktDbOptions dbOptions)
     {
         _accdbOperLogRepository = repository ?? throw new ArgumentNullException(nameof(repository));
         _hostInfoService = hostInfoService;
         _dbOptions = dbOptions ?? throw new ArgumentNullException(nameof(dbOptions));
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
     }
 
     /// <summary>
@@ -114,6 +109,10 @@ public sealed class TaktAccdbOperLogService : ITaktAccdbOperLogService
             : errorMsg ?? string.Empty;
         var entity = new TaktAccdbOperLog
         {
+            OperModule = Takt.Models.Common.TaktLogSession.ResolveCaller(nameof(TaktAccdbOperLogService)),
+            OperUser = TaktActor.AppUser.Length > 0 ? TaktActor.AppUser : TaktActor.SystemUser(),
+            OperIp = host.LocalIpv4Addresses,
+            OperTime = DateTime.Now,
             OperType = operType,
             OperMethod = operMethod,
             RequestParam = TaktSecretSanitizer.Mask(requestParam),
@@ -151,10 +150,8 @@ public sealed class TaktAccdbOperLogService : ITaktAccdbOperLogService
 
         try
         {
-            var db = _dbContext;
             Task.Run(() =>
             {
-                db.EnsureLogTables();
                 _accdbOperLogRepository.CreateAsync(entity).ConfigureAwait(false).GetAwaiter().GetResult();
             }).GetAwaiter().GetResult();
         }
@@ -332,6 +329,9 @@ public sealed class TaktAccdbOperLogService : ITaktAccdbOperLogService
         if (keyword.Length > 0)
         {
             exp = exp.And(x =>
+                (x.OperModule != null && x.OperModule.Contains(keyword)) ||
+                (x.OperUser != null && x.OperUser.Contains(keyword)) ||
+                (x.OperIp != null && x.OperIp.Contains(keyword)) ||
                 (x.OperType != null && x.OperType.Contains(keyword)) ||
                 (x.OperMethod != null && x.OperMethod.Contains(keyword)) ||
                 (x.RequestParam != null && x.RequestParam.Contains(keyword)) ||
@@ -347,6 +347,44 @@ public sealed class TaktAccdbOperLogService : ITaktAccdbOperLogService
                 (x.UpdatedIpAddr != null && x.UpdatedIpAddr.Contains(keyword)) ||
                 (x.DeletedBy != null && x.DeletedBy.Contains(keyword)) ||
                 (x.DeletedIpAddr != null && x.DeletedIpAddr.Contains(keyword)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.OperModule))
+        {
+            var operModuleValue = queryDto.OperModule.Trim();
+            exp = exp.And(x => x.OperModule != null && x.OperModule.Contains(operModuleValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.OperUser))
+        {
+            var operUserValue = queryDto.OperUser.Trim();
+            exp = exp.And(x => x.OperUser != null && x.OperUser.Contains(operUserValue));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto.OperIp))
+        {
+            var operIpValue = queryDto.OperIp.Trim();
+            exp = exp.And(x => x.OperIp != null && x.OperIp.Contains(operIpValue));
+        }
+
+        if (queryDto.OperTimeStart is not null)
+        {
+            var operTimeValueStart = queryDto.OperTimeStart.Value;
+            exp = exp.And(x => x.OperTime >= operTimeValueStart);
+        }
+
+        if (queryDto.OperTimeEnd is not null)
+        {
+            var operTimeValueEnd = queryDto.OperTimeEnd.Value;
+            if (operTimeValueEnd.TimeOfDay == TimeSpan.Zero)
+            {
+                var operTimeValueNext = operTimeValueEnd.Date.AddDays(1);
+                exp = exp.And(x => x.OperTime < operTimeValueNext);
+            }
+            else
+            {
+                exp = exp.And(x => x.OperTime <= operTimeValueEnd);
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto.OperType))
