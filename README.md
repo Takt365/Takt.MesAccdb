@@ -13,7 +13,7 @@ Download Access files from FTP, write them into the existing `Sap_Data` producti
 Windows 10.0.17763 or later · WinUI 3 · Self-contained · Matching-bitness ACE required
 
 > [!NOTE]
-> Project **Takt.MesAccdb** · Version **0.1.0.0** · Developer **Takt365**.
+> Project **Takt.MesAccdb** · Version **0.1.0.1** · Developer **Takt365**.
 > Passwords in FTP and mail settings must be DPAPI ciphertext. Do not store plaintext.
 
 <p align="center">
@@ -253,7 +253,7 @@ Refresh screenshots:
 | Project | Takt.MesAccdb |
 | Product | Mes Data |
 | Developer | Takt365 |
-| Version | 0.1.0.0 |
+| Version | 0.1.0.1 |
 | License | Proprietary software. Copying, modification, distribution, or other use without authorization is not allowed. |
 | Copyright | Copyright (c) 2025-2026 Takt Technology Co., Ltd. All rights reserved. |
 
